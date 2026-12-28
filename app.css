@@ -1,0 +1,20 @@
+:root{--bg:#07140f;--card:#0d2218;--ink:#e8f5ee;--mute:#9dbcae;--line:#1f4a38;--g:#38e08a;--gold:#e7c873;--bad:#ff8a80;color-scheme:dark}
+:root[data-theme=light]{--bg:#f3f7f4;--card:#fff;--ink:#10251b;--mute:#4d6b5d;--line:#bcd3c6;--g:#0b7a43;--gold:#8a6a12;--bad:#b3261e;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font),Tahoma,sans-serif;font-size:var(--size);line-height:1.8}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px}
+button{cursor:pointer;border-color:var(--gold)}button:disabled{opacity:.5}:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:2px solid var(--gold);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header b{color:var(--gold);font-size:1.2em}#today{margin-inline-start:auto;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:8px;width:100%}details{position:relative}summary{cursor:pointer;padding:4px 12px}
+details div{position:absolute;inset-inline-start:0;top:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;min-width:13em;z-index:3}
+details div button{display:block;width:100%;border:0;text-align:start}
+main{max-width:44em;margin:24px auto;padding:0 16px}
+.box{border:1px solid var(--gold);border-radius:16px;background:var(--card);padding:24px;box-shadow:0 0 24px color-mix(in srgb,var(--g) 25%,transparent)}
+#gate .box{max-width:25em;margin:8vh auto}label{display:block;margin:10px 0}label input,label select{display:block;width:100%}
+#msg{position:fixed;bottom:12px;inset-inline:12px;max-width:30em;margin:auto;padding:8px 14px;border-radius:8px;background:var(--card);border:1px solid var(--gold);z-index:5}
+#msg.bad{border-color:var(--bad);color:var(--bad)}.code{direction:ltr;text-align:center;font-size:1.5em;color:var(--gold);user-select:all}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line);padding:4px}.scroll{overflow-x:auto}
+#rain{display:flex;gap:12px;justify-content:center;align-items:end;margin:24px;direction:ltr}
+#rain pre{margin:0;width:11em;height:6em;overflow:hidden;font:11px/1.4 monospace;color:var(--g);border:1px solid var(--line);border-radius:6px;padding:6px}
+#rain pre:nth-child(2){width:16em;height:8em}@media(max-width:600px){#rain pre:nth-child(n+3){display:none}#rain pre{width:45%}}
