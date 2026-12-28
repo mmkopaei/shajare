@@ -18,3 +18,14 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line)
 #rain{display:flex;gap:12px;justify-content:center;align-items:end;margin:24px;direction:ltr}
 #rain pre{margin:0;width:11em;height:6em;overflow:hidden;font:11px/1.4 monospace;color:var(--g);border:1px solid var(--line);border-radius:6px;padding:6px}
 #rain pre:nth-child(2){width:16em;height:8em}@media(max-width:600px){#rain pre:nth-child(n+3){display:none}#rain pre{width:45%}}
+.bar{display:flex;gap:8px;flex-wrap:wrap}.bar select{flex:1;min-width:10em}
+.tree{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;text-align:center}
+.mid,.all{grid-column:1/-1}.mid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.slot{border:1px dashed var(--line);border-radius:10px;padding:8px;color:var(--mute)}.slot small{display:block;font-size:.75em}
+.frame{position:relative;width:190px;height:234px;margin:auto;border-radius:18px;overflow:hidden}
+.frame:before{content:"";position:absolute;inset:-60%;background:conic-gradient(var(--ring),transparent 25%,var(--ring) 50%,transparent 75%,var(--ring));animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.frame:before{animation:none}}
+.photo{position:absolute;inset:7px;width:calc(100% - 14px);border:0;border-radius:12px;background:var(--card) center/cover}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0}textarea{width:100%}
+@media(max-width:600px){.mid{grid-template-columns:1fr 1fr}.mid>:nth-child(2){grid-column:1/-1;order:-1}}
+[data-fx=false] .frame:before{animation:none}
