@@ -48,7 +48,14 @@ function write(db){
  links('siblings',S,r=>pair(r.a,r.b),r=>both(r.a,r.b));
  put('meta',{id:'root',value:root})}
 function setRoot(db,i){db[i]&&write(db);root=real(i);t.put('meta',{id:'root',value:root});chain=chain.then(()=>t.save()).catch(()=>say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true))}
-g.PersonStore={setRoot,load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
+const persist=()=>{chain=chain.then(()=>t.save()).catch(()=>say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true))};
+const deleted=()=>[...t.data.persons.values()].filter(p=>p.deleted).sort((a,b)=>b.deleted.localeCompare(a.deleted)).map(p=>({id:p.id,name:[p.first,p.last,p.sfx].filter(Boolean).join(' '),when:new Date(p.deleted).toLocaleDateString('fa-IR')}));
+function restore(id){t.restore(id);
+ /* اگر پس از حذف، والد دیگری ثبت شده، همان والد جدید می‌ماند */
+ const alive=t.live('parents').filter(l=>t.person(l.child)&&t.person(l.parent));
+ for(const l of alive)if((l.parent===id||l.child===id)&&alive.some(x=>x!==l&&!x.deleted&&x.child===l.child&&x.role===l.role&&!t.data.parents.get(x.id).deleted))t.put('parents',{id:l.id,deleted:new Date().toISOString()});
+ persist()}
+g.PersonStore={deleted,restore,setRoot,load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
 g.PersonPage=(m,tree,s,fx)=>{t=tree;say=s;m.classList.add('wide');
  m.innerHTML=`<iframe id="pp" title="صفحه شخص" src="person.html${fx?'':'#still'}" allowfullscreen></iframe>`;
  const f=m.firstChild;f.style.height=innerHeight-document.querySelector('#head').offsetHeight+'px'};

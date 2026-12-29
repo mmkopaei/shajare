@@ -50,7 +50,7 @@ main{position:relative}main::before{content:"";position:absolute;inset:-4px;bord
 .dp{display:flex!important;gap:4px}#form .dp select{flex:1;width:auto;min-width:0}#form [hidden]{display:none!important}
 .del.cut{left:auto;right:2px}
 </style></head><body>
-<div class="top"><span><button id="back">بازگشت</button> <button id="home">شخص اصلی</button></span><b>شجره‌نامه من</b><span><button id="mk">★ شخص اصلی شود</button> <button id="all">همه اشخاص</button> <button id="fs">⛶ تمام‌صفحه</button> <button id="fx">جلوه‌ها</button></span></div>
+<div class="top"><span><button id="back">بازگشت</button> <button id="home">شخص اصلی</button></span><b>شجره‌نامه من</b><span><button id="mk">★ شخص اصلی شود</button> <button id="bin">حذف‌شده‌ها</button> <button id="all">همه اشخاص</button> <button id="fs">⛶ تمام‌صفحه</button> <button id="fx">جلوه‌ها</button></span></div>
 <div id="msg" role="status"></div>
 <main>
 <section class="zone" id="pat"></section><section class="zone" id="parents"></section><section class="zone" id="mat"></section>
@@ -118,9 +118,12 @@ function form(title,data,opt,done){const f=$('form');f.reset();$('ft').textConte
  f.querySelectorAll('.dp').forEach(x=>x.remove());[f.born,f.died].forEach(datePick);
  const vis=()=>{const d=f.life.value==='d'||f.life.value==='s';$('dead').hidden=!d;$('contact').hidden=d};f.life.onchange=vis;vis();
  $('ext').hidden=true;$('more').onclick=()=>$('ext').hidden=!$('ext').hidden;f.ncode.setCustomValidity('');f.ncode.oninput=()=>f.ncode.setCustomValidity('');
- $('ok').onclick=()=>{const bad=!$('contact').hidden&&!ncodeOk(f.ncode.value);f.ncode.setCustomValidity(bad?'کد ملی درست نیست':'');if(bad)$('ext').hidden=false;if(!f.reportValidity())return;const v=Object.fromEntries(new FormData(f));v.sy=f.sy.checked;v.chg=[...$('hs').children].map(d=>{const [a,b,c]=[...d.querySelectorAll('input')].map(x=>x.value.trim());return {first:a,last:b,date:c}}).filter(h=>h.first||h.last);done(v);save();$('dlg').close();draw()};$('dlg').showModal()}
+ $('ok').onclick=()=>{const bad=!$('contact').hidden&&!ncodeOk(f.ncode.value);f.ncode.setCustomValidity(bad?'کد ملی درست نیست':'');if(bad)$('ext').hidden=false;if(!f.reportValidity())return;const v=Object.fromEntries(new FormData(f));v.sy=f.sy.checked;v.chg=[...$('hs').children].map(d=>{const [a,b,c]=[...d.querySelectorAll('input')].map(x=>x.value.trim());return {first:a,last:b,date:c}}).filter(h=>h.first||h.last);const go=()=>{done(v);save();$('dlg').close();draw()},same=opt.dup?twins(v):[];if(!same.length)return go();
+  openPick('این شخص شاید از قبل ثبت شده باشد',false);$('pok').hidden=true;
+  $('list').replaceChildren(...same.map(i=>el('p',full(db[i])+parentsText(i))),el('button','همان شخص است (انتخاب از ثبت‌شده)',()=>{$('pick').close();$('dlg').close();opt.dup();$('q2').value=v.first;$('q2').oninput?.()}),el('button','شخص دیگری است؛ ثبت شود',()=>{$('pick').close();go()}))};$('dlg').showModal()}
 function histRow(h){const d=document.createElement('div');d.className='add';for(const [k,t] of [['first','نام قبلی'],['last','نام خانوادگی قبلی'],['date','تاریخ تعویض']]){const i=el('input');i.placeholder=t;i.value=h[k]||'';i.style.width='30%';d.append(i)}$('hs').append(d);datePick(d.children[2]);d.append(el('button','✕',()=>d.remove()));d.lastChild.type='button'}
-function add(role,sex,opt,link){form('ثبت '+role,{sex,life:'a',rel:'f'},opt,({rel,co,...v})=>{const id=String(Date.now());db[id]={...v,sp:[],kids:[],sib:[],rel:{}};link(id,db[id],rel,co);tidy(id)})}
+function add(role,sex,opt,link){const box={'پدر':'parents','مادر':'parents','برادر':'sib','خواهر':'sib','عمو':'pat','عمه':'pat','دایی':'mat','خاله':'mat','فرزند':'kids'}[role];
+ opt={...opt,dup:()=>box?choose(box):chooseSpouse()};form('ثبت '+role,{sex,life:'a',rel:'f'},opt,({rel,co,...v})=>{const id=String(Date.now());db[id]={...v,sp:[],kids:[],sib:[],rel:{}};link(id,db[id],rel,co);tidy(id)})}
 function setParent(me,key,id){const p=db[me],half=key==='father'?'m':'p';for(const s of [me,...sibs(me).filter(x=>relOf(me,x)!==half)])if(!db[s][key]){db[s][key]=id;join(db[id].kids,s)}
  const o=p[key==='father'?'mother':'father'];if(o)marry(id,o)}
 function addParent(key,role){const me=cur,p=db[me];add(role,key==='father'?'m':'f',{sfx:()=>'',sy:()=>key==='father'&&p.sy,last:()=>key==='father'?p.last:''},id=>setParent(me,key,id))}
@@ -132,7 +135,7 @@ function addChild(){const me=cur,p=db[me],mine=p.sex==='m'?'father':'mother',oth
  const co=byAge(p.sp.map(s=>s.id));
  add('فرزند','m',{co:[...co.map(i=>[i,full(db[i])]),['','نامشخص']],coTitle:p.sex==='m'?'مادر':'پدر',sfx:f=>p.sex==='m'?sfxOf(p):db[f.co.value]?sfxOf(db[f.co.value]):'',sy:f=>p.sex==='m'?p.sy:db[f.co.value]?.sy,last:f=>p.sex==='m'?p.last:(db[f.co.value]?.last||'')},(id,n,rel,c)=>{
   n[mine]=me;p.kids.push(id);if(c){n[other]=c;join(db[c].kids,id)}})}
-function remove(id){$('q').textContent='«'+full(db[id])+'» حذف شود؟ به «حذف‌شده‌ها» می‌رود.';$('ask').showModal();$('nope').onclick=()=>$('ask').close();
+function remove(id){$('q').textContent='«'+full(db[id])+'» حذف شود؟ به «حذف‌شده‌ها» می‌رود و قابل بازیابی است.';$('ask').showModal();$('nope').onclick=()=>$('ask').close();
  $('yes').onclick=()=>{delete db[id];for(const p of Object.values(db)){for(const k of ['father','mother'])if(p[k]===id)delete p[k];p.kids=p.kids.filter(x=>x!==id);p.sib=p.sib.filter(x=>x!==id);p.sp=p.sp.filter(x=>x.id!==id);delete p.rel[id]}
   hist=hist.filter(x=>x!==id);if(cur===id)cur=hist.pop()||'1';save();$('ask').close();draw()}}
 function unlink(box,i){const side=box==='pat'?'father':box==='mat'?'mother':'',me=side?db[cur][side]:cur,p=db[me],o=db[i],drop=(a,x)=>a.splice(0,a.length,...a.filter(v=>v!==x));
@@ -167,6 +170,8 @@ $('rm').onclick=()=>remove(cur);$('no').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>e.preventDefault();$('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('ok').click()}};
 $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
 $('mk').onclick=()=>{parent.PersonStore.setRoot(db,cur);location.reload()};
+$('bin').onclick=()=>{openPick('حذف‌شده‌ها',false);$('pok').hidden=true;const l=parent.PersonStore.deleted();
+ $('list').replaceChildren(...l.map(x=>el('button','↩ بازیابی: '+x.name+' (حذف در '+x.when+')',()=>{parent.PersonStore.restore(x.id);location.reload()})));if(!l.length)$('list').textContent='شخص حذف‌شده‌ای نیست.'};
 $('all').onclick=()=>listPick('همه اشخاص',i=>true,i=>{hist.push(cur);cur=i;draw()});
 $('back').onclick=()=>{if(hist.length){cur=hist.pop();draw()}};$('home').onclick=()=>{hist.push(cur);cur='1';draw()};
 function parentsText(i){const p=db[i],n=['father','mother'].filter(k=>p[k]).map(k=>full(db[p[k]]));return n.length?' — فرزند '+n.join(' و '):''}
@@ -178,11 +183,15 @@ function linkKids(a,b){const A=db[a],other=A.sex==='m'?'mother':'father',list=A.
 function line(id){const out=new Set();for(const dir of [['father','mother'],null]){const st=[id];while(st.length){const x=db[st.pop()];for(const n of dir?dir.map(k=>x[k]).filter(Boolean):x.kids)if(!out.has(n)){out.add(n);st.push(n)}}}return out}
 function chooseSpouse(){const me=cur,p=db[me],bad=new Set([me,...line(me),...sibs(me),...p.sp.map(x=>x.id)]);
  for(const k of ['father','mother'])if(p[k])sibs(p[k]).forEach(x=>bad.add(x));for(const x of sibs(me)){const st=[x];while(st.length)for(const k of db[st.pop()].kids)if(!bad.has(k)){bad.add(k);st.push(k)}}openPick('انتخاب همسر از افراد ثبت‌شده',true);
- const show=()=>{const t=$('q2').value.trim(),found=Object.keys(db).filter(i=>!bad.has(i)&&db[i].sex!==p.sex&&[full(db[i]),db[i].first,db[i].nick,...(db[i].chg||[]).map(c=>c.first+' '+c.last)].join(' ').includes(t));
+ const show=()=>{const t=$('q2').value.trim(),found=Object.keys(db).filter(i=>!bad.has(i)&&db[i].sex!==p.sex&&keys(db[i]).includes(norm(t)));
   $('list').replaceChildren(...found.map(i=>el('button',full(db[i])+parentsText(i),()=>{marry(me,i);save();$('pick').close();draw();linkKids(me,i)})));if(!found.length)$('list').textContent='فرد مناسبی پیدا نشد. ابتدا او را ثبت کنید.'};
  $('q2').oninput=show;show()}
 function reach(id,up){const out=new Set(),st=[id];while(st.length){const x=db[st.pop()];for(const n of up?[x.father,x.mother]:x.kids)if(n&&db[n]&&!out.has(n)){out.add(n);st.push(n)}}return out}
-function listPick(title,ok,done){openPick(title,true);const show=()=>{const t=$('q2').value.trim(),found=Object.keys(db).filter(i=>ok(i)&&[full(db[i]),db[i].first,db[i].nick].join(' ').includes(t));
+const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\u064B-\u065F\u0640\u200c\s]/g,'');
+const keys=p=>norm([full(p),p.first,p.last,p.nick,sfxOf(p),...(p.chg||[]).map(c=>(c.first||'')+' '+(c.last||''))].join('|'));
+const bare=s=>norm(String(s||'').replace(/(^|\s)(سیده|سید|سادات)(?=\s|$)/g,' '));
+const twins=v=>Object.keys(db).filter(i=>bare(db[i].first)===bare(v.first)&&(!v.last||!db[i].last||norm(db[i].last)===norm(v.last)));
+function listPick(title,ok,done){openPick(title,true);const show=()=>{const t=$('q2').value.trim(),found=Object.keys(db).filter(i=>ok(i)&&keys(db[i]).includes(norm(t)));
  $('list').replaceChildren(...found.map(i=>el('button',full(db[i])+parentsText(i),()=>{$('pick').close();done(i)})));if(!found.length)$('list').textContent='فرد مناسبی پیدا نشد. ابتدا او را ثبت کنید.'};$('q2').oninput=show;show()}
 function ask(title,options,done){setTimeout(()=>{openPick(title,false);$('pok').hidden=true;$('list').replaceChildren(...options.map(([v,t])=>el('button',t,()=>{$('pick').close();done(v)})))})}
 const finish=()=>{save();draw()},tell=t=>$('msg').textContent=t;
