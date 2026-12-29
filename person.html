@@ -1,0 +1,229 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>صفحه شخص</title>
+<meta name="claude:search" content="پیش‌نمونه صفحه شخص در برنامه شجره‌نامه: قاب عکس چرخان در مرکز، والدین، همسر و فرزندان در اطراف، و پنجره‌های کد متحرک.">
+<link rel="stylesheet" href="font.css">
+<style>
+/* Vazirmatn FD - SIL OFL 1.1 */
+
+
+:root{color-scheme:dark;--gold:#e7c873;--line:#1f4a38;--g:#38e08a;--ring:#38e08a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:#05090a;color:#e6f4ec;font:14px Tahoma,sans-serif;padding:10px}
+button,input,select,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);background:#07110d;color:#e6f4ec;padding:6px 8px}button{cursor:pointer;color:var(--g)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--gold);margin-bottom:8px}
+main{border:3px double var(--gold);border-radius:22px;padding:14px;background:radial-gradient(circle at 50% 35%,#10241c,#07100d 70%);box-shadow:0 0 0 1px #5c4b1d,0 0 30px #38e08a33,inset 0 0 40px #000;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:start}
+.zone h3{margin:0 0 6px;font-size:13px;color:var(--gold);text-align:center;border-bottom:1px solid #5c4b1d;padding-bottom:4px}
+.add{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,150px));gap:6px;justify-content:center}
+.card{--c:var(--line);position:relative;border:2px solid var(--c);border-radius:10px;background:#0b1512;text-align:center;min-height:66px;overflow-wrap:anywhere}
+.card>button:first-child{border:0;background:none;color:#e6f4ec;width:100%;padding:5px 3px 2px}.card small{display:block;color:var(--c);font-size:11px}
+.card select{font-size:11px;padding:1px;max-width:100%}.del{border:0;background:none;padding:0 4px;font-size:12px}
+.center{text-align:center}.frame{position:relative;width:200px;height:246px;margin:8px auto;border-radius:18px;overflow:hidden}
+.frame:before{content:"";position:absolute;inset:-60%;background:conic-gradient(var(--ring),transparent 25%,var(--ring) 50%,transparent 75%,var(--ring));animation:spin 4s linear infinite}
+.photo{position:absolute;inset:7px;border-radius:12px;background:#08100e center/cover;display:grid;place-items:center;cursor:pointer;color:var(--ring)}
+@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.frame:before{animation:none}}
+h2{font-size:17px;margin:6px 0;color:var(--gold)}#det span{display:block;font-size:12px}#msg{color:#ffb347;text-align:center;min-height:18px}
+#wins{display:flex;gap:10px;align-items:flex-end;margin-top:12px;flex-wrap:wrap}
+.m{direction:ltr;border:1px solid var(--line);border-radius:8px;background:#020503;overflow:hidden;min-width:150px}
+.m b{display:block;font:11px monospace;color:var(--gold);padding:3px 8px;border-bottom:1px solid var(--line)}
+.m pre{margin:0;padding:6px 8px;font:11px/15px monospace;color:var(--g);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;unicode-bidi:plaintext}
+dialog{background:#0b1512;color:#e6f4ec;border:1px solid var(--g);border-radius:12px;width:min(440px,94vw)}dialog::backdrop{background:#000a}
+dialog label{display:block;margin:5px 0;color:var(--gold);font-size:12px}dialog label>*{display:block;width:100%}[hidden]{display:none!important}
+@media(max-width:700px){main{grid-template-columns:1fr 1fr;padding:8px;gap:8px}.center{grid-column:1/-1}#parents{grid-column:1/-1;order:-1}.cards{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}}
+
+:root{--u:1px}body{font:13px/1.45 VazirFD,Tahoma,sans-serif;padding:6px}
+button,input,select,textarea{padding:2px 8px}.top{margin-bottom:4px}#msg:empty{display:none}#msg{min-height:0}
+main{padding:8px 12px;gap:6px 12px}.zone h3{margin:0 0 3px;padding-bottom:1px}.add{margin-bottom:3px}
+.cards{gap:4px;max-height:128px;overflow:auto}#kids .cards{max-height:92px}
+.card{min-height:0}.card>button:first-child{padding:1px 20px;line-height:1.35}.card small{font-size:10px}
+.del{position:absolute;top:2px;left:2px;padding:0}.card select,.kb{font-size:10px;padding:0 3px;margin-bottom:2px}
+.frame{width:128px;height:156px;margin:2px auto}h2{font-size:14px;margin:2px 0}#det span{display:inline-block;margin:0 5px;font-size:11px}
+#wins{margin-top:6px}.m pre{padding:2px 8px}
+@media(min-height:900px){:root{--u:1.9px}body{font-size:15px}.frame{width:190px;height:234px}.cards{max-height:230px}#kids .cards{max-height:160px}h2{font-size:18px}}
+#list{max-height:45vh;overflow:auto}#list label{display:flex;gap:8px;color:#e6f4ec;font-size:13px}#list label>*{display:inline;width:auto}#list button{display:block;width:100%;margin:3px 0;text-align:right}
+
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+main{position:relative}main::before{content:"";position:absolute;inset:-4px;border-radius:24px;padding:4px;pointer-events:none;background:conic-gradient(from var(--a),transparent,#38e08a99,transparent 30%,transparent 50%,#e7c873aa,transparent 80%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:orbit 28s linear infinite}
+@keyframes orbit{to{--a:360deg}}.still main::before{display:none}@media(prefers-reduced-motion:reduce){main::before{animation:none}}
+.card.half{border-style:dashed}.card small i{font-style:normal;color:#b98cff}
+.center{position:relative}#more2{position:absolute;top:8px;right:calc(50% + 72px);font-size:17px}
+#card2{position:absolute;z-index:5;top:44px;right:calc(50% + 72px);width:270px;max-height:300px;overflow:auto;background:#0b1512;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;text-align:right;font-size:12px}#card2 b{color:var(--gold);font-weight:400}
+@media(min-height:900px){#more2,#card2{right:calc(50% + 103px)}#card2{max-height:430px;font-size:14px}}@media(max-width:700px){#card2{position:fixed;inset:12% 6% auto;width:auto;max-height:70vh}}
+.dp{display:flex!important;gap:4px}#form .dp select{flex:1;width:auto;min-width:0}#form [hidden]{display:none!important}
+.del.cut{left:auto;right:2px}
+</style></head><body>
+<div class="top"><span><button id="back">بازگشت</button> <button id="home">شخص اصلی</button></span><b>شجره‌نامه من</b><span><button id="all">همه اشخاص</button> <button id="fs">⛶ تمام‌صفحه</button> <button id="fx">جلوه‌ها</button></span></div>
+<div id="msg" role="status"></div>
+<main>
+<section class="zone" id="pat"></section><section class="zone" id="parents"></section><section class="zone" id="mat"></section>
+<section class="zone" id="sib"></section>
+<section class="center"><button id="more2" type="button" title="همه مشخصات">ⓘ</button><div id="card2" hidden></div><div class="frame"><label class="photo" id="ph"><span id="pt">انتخاب عکس</span><input type="file" accept="image/*" id="file" hidden></label></div><h2 id="name"></h2><button id="info">☰ ورود و ویرایش مشخصات</button> <button id="rm">🗑</button><div id="det"></div></section>
+<section class="zone" id="sp"></section>
+<section class="zone" id="kids" style="grid-column:1/-1"></section>
+</main>
+<div id="wins"></div>
+<dialog id="dlg"><form id="form"><h2 id="ft"></h2>
+<label id="lrel">نوع نسبت<select name="rel"><option value="f">تنی</option><option value="p">ناتنی از پدر</option><option value="m">ناتنی از مادر</option></select></label>
+<label id="lco"><span id="cot"></span><select name="co"></select></label>
+<label>نام<input name="first" required></label><label>نام خانوادگی<input name="last"></label>
+<label>پسوند خانوادگی<input name="sfx" placeholder="خالی یعنی بدون پسوند"></label>
+<label>نام مستعار<input name="nick"></label>
+<label id="lsy"><span><input type="checkbox" name="sy" style="width:auto"> سید / سادات</span></label><label>شیوه نمایش برای زنان<select name="tt"><option value="a">فاطمه سادات</option><option value="b">سیده فاطمه</option></select></label>
+<div id="hs"></div><button type="button" id="addh">＋ تغییر نام / نام خانوادگی</button>
+<label>جنسیت<select name="sex"><option value="m">مرد</option><option value="f">زن</option></select></label>
+<label>وضعیت حیات<select name="life"><option value="a">زنده</option><option value="d">درگذشته</option><option value="s">شهید</option><option value="u">نامشخص</option></select></label>
+<label>تاریخ تولد<input name="born" placeholder="۱۳۵۰ یا ۱۳۵۰/۰۲/۱۵"></label><label>محل تولد<input name="place"></label><div id="dead"><label>تاریخ فوت / شهادت<input name="died"></label><label>محل فوت / شهادت<input name="dplace"></label><label>آرامگاه<input name="grave"></label><label>قطعه<input name="plot" inputmode="numeric" pattern="[0-9۰-۹]*"></label><label>ردیف<input name="grow" inputmode="numeric" pattern="[0-9۰-۹]*"></label><label>شماره<input name="gnum" inputmode="numeric" pattern="[0-9۰-۹]*"></label></div>
+<label>توضیحات<textarea name="note"></textarea></label>
+<button type="button" id="more">سایر مشخصات ▾</button><div id="ext" hidden><div id="contact"><label>محل سکونت<input name="city"></label><label>نشانی<input name="addr"></label><label>تلفن همراه<input name="mobile"></label><label>تلفن ثابت<input name="tel"></label><label>ایمیل<input name="email"></label><label>تلگرام<input name="telegram"></label><label>واتساپ<input name="whatsapp"></label><label>ایتا<input name="eitaa"></label><label>اینستاگرام<input name="insta"></label><label>کد ملی (اختیاری)<input name="ncode"></label></div><label>شغل<input name="job"></label><label>تحصیلات<input name="edu"></label><label>رابطه با پدر<select name="ft"><option value="bio">زیستی</option><option value="legal">قانونی</option><option value="adopt">فرزندخواندگی</option><option value="guard">سرپرستی</option></select></label><label>رابطه با مادر<select name="mt"><option value="bio">زیستی</option><option value="legal">قانونی</option><option value="adopt">فرزندخواندگی</option><option value="guard">سرپرستی</option></select></label></div>
+<div class="add"><button type="button" id="ok">ذخیره</button><button type="button" id="no">انصراف</button></div></form></dialog>
+<dialog id="ask"><p id="q"></p><div class="add"><button id="yes">حذف شود</button><button id="nope">انصراف</button></div></dialog>
+<dialog id="pick"><h2 id="pt2"></h2><input id="q2" placeholder="جستجوی نام" style="width:100%"><div id="list"></div><div class="add"><button id="pok">تأیید</button><button id="pno">بستن</button></div></dialog>
+<script>
+const $=i=>document.getElementById(i),KEY='shj-demo';
+const LIFE={a:['#38e08a','زنده'],d:['#8a9296','درگذشته'],s:['#ff4d4d','شهید'],u:['#e8d24a','نامشخص']};
+const MAR={c:['#38e08a','همسر فعلی'],v:['#f59a3c','مطلقه / طلاق'],w:['#4aa8ff','پایان با فوت'],u:['#8a9296','نامشخص']};
+const REL={f:'',p:' ناتنی (پدری)',m:' ناتنی (مادری)'};
+let db=parent.PersonStore.load();
+//{first:'شخص',last:'اصلی',sex:'m',life:'a'}};
+for(const p of Object.values(db)){p.sp??=[];p.kids??=[];p.sib??=[];p.rel??={}}
+let cur='1',hist=[];
+function patri(id){const seen=new Set([id]),st=[id];while(st.length){const i=st.pop(),p=db[i];const bio=c=>(db[c].ft||'bio')==='bio';const near=[bio(i)?p.father:null,...(p.sex==='m'?p.kids.filter(bio):[]),...sibs(i).filter(x=>relOf(i,x)!=='m')];for(const n of near)if(n&&db[n]&&!seen.has(n)){seen.add(n);st.push(n)}}return seen}
+function sync(){for(const i in db)if(db[i].sy)for(const n of patri(i))db[n].sy=true}
+const save=()=>{sync();parent.PersonStore.save(db)};
+const shown=p=>{const n=p.first;if(!p.sy||/(^|\s)(سید|سیده|سادات)(\s|$)/.test(n))return n;return p.sex==='m'?'سید '+n:p.tt==='b'?'سیده '+n:n+' سادات'};
+const sfxOf=(p,n=0)=>p.sfx!==undefined?p.sfx:p.father&&db[p.father]&&n<60?sfxOf(db[p.father],n+1):'';
+const tidy=i=>{const p=db[i];if(p.sfx===(p.father?sfxOf(db[p.father]):''))delete p.sfx};
+const full=p=>{const l=p.last||'',x=sfxOf(p);return (shown(p)+' '+l+(x&&!l.includes(x)?' '+x:'')).trim()},dead=p=>p.life==='d'||p.life==='s';
+const el=(t,txt,fn)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(fn)e.onclick=fn;return e};
+const join=(a,b)=>{if(!a.includes(b))a.push(b)};
+function marry(a,b){if(db[a].sp.some(x=>x.id===b))return;const st=dead(db[a])||dead(db[b])?'w':'c';db[a].sp.push({id:b,st});db[b].sp.push({id:a,st})}
+for(const p of Object.values(db))if(p.father&&p.mother)marry(p.father,p.mother);
+const num=t=>{const m=String(t||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).match(/\d+/g);return m?m[0]*10000+(m[1]||0)*100+ +(m[2]||0):1e12};
+const byAge=a=>[...a].sort((x,y)=>num(db[x].born)-num(db[y].born));
+function sibs(id){const p=db[id],s=new Set(p.sib);for(const k of ['father','mother'])if(p[k])db[p[k]].kids.forEach(x=>s.add(x));s.delete(id);return [...s]}
+function relOf(a,b){const x=db[a],y=db[b];if(x.father&&x.father===y.father&&x.mother&&x.mother===y.mother)return 'f';if(x.father&&y.father&&x.father!==y.father)return 'm';if(x.mother&&y.mother&&x.mother!==y.mother)return 'p';return x.rel[b]||'f'}
+function card(id,role,color,note){const d=el('div');d.className='card';d.dataset.id=id;d.style.setProperty('--c',color||LIFE[db[id].life][0]);
+ const b=el('button',full(db[id]),()=>{hist.push(cur);cur=id;draw()});b.append(el('small',role+' · '+(note||LIFE[db[id].life][1])));d.append(b);
+ const x=el('button','🗑',()=>remove(id));x.className='del';x.title='حذف';if(id!=='1')d.append(x);return d}
+function half(d,role,id){d.classList.add('half');if(db[id].life==='a')d.style.setProperty('--c','#b98cff');d.querySelector('small').replaceChildren(el('i',role),' · '+LIFE[db[id].life][1]);return d}
+function sibRole(base,i,names){const h=relOf(base,i),role=names[db[i].sex==='m'?0:1]+REL[h],d=card(i,role);return h==='f'?d:half(d,role,i)}
+function zone(box,title,adds,cards){const a=el('div');a.className='add';for(const [t,fn] of adds)a.append(el('button','＋ '+t,fn));if(box!=='sp')a.append(el('button','انتخاب از ثبت‌شده',()=>choose(box)));
+ const c=el('div');c.className='cards';c.style.setProperty('--n',cards.length>8?3:cards.length>4?2:1);if(box==='kids')c.style.setProperty('--n',Math.min(6,cards.length||1));
+ c.append(...cards);if(!['pat','mat'].includes(box))for(const d of cards){const u=el('button','✂',()=>unlink(box,d.dataset.id));u.className='del cut';u.title='برداشتن رابطه';d.append(u)}$(box).replaceChildren(el('h3',title),a,c)}
+function form(title,data,opt,done){const f=$('form');f.reset();$('ft').textContent=title;
+ $('lrel').hidden=!opt.rel;$('lco').hidden=!opt.co;f.co.replaceChildren();f.co.onchange=f.rel.onchange=null;
+ if(opt.co){$('cot').textContent=opt.coTitle;for(const [v,t] of opt.co)f.co.add(new Option(t,v))}
+ for(const k in data)if(f[k]&&k!=='sy')f[k].value=data[k]??'';
+ for(const k of ['ft','mt'])f[k].value=data[k]||'bio';if(!f.tt.value)f.tt.value='a';$('hs').replaceChildren();(data.chg||[]).forEach(histRow);$('addh').onclick=()=>histRow({});
+ const inherit=()=>{const on=opt.sy?!!opt.sy(f):false;f.sy.disabled=on;f.sy.checked=opt.sy?on:!!data.sy};inherit();
+ let sx=f.sfx.value=opt.sfx?opt.sfx(f)||'':sfxOf(data);let auto=opt.last?(f.last.value=opt.last(f)):'';f.co.onchange=f.rel.onchange=()=>{if(opt.last&&f.last.value===auto)auto=f.last.value=opt.last(f);if(opt.sfx&&f.sfx.value===sx)sx=f.sfx.value=opt.sfx(f)||'';inherit()};
+ f.querySelectorAll('.dp').forEach(x=>x.remove());[f.born,f.died].forEach(datePick);
+ const vis=()=>{const d=f.life.value==='d'||f.life.value==='s';$('dead').hidden=!d;$('contact').hidden=d};f.life.onchange=vis;vis();
+ $('ext').hidden=true;$('more').onclick=()=>$('ext').hidden=!$('ext').hidden;f.ncode.setCustomValidity('');f.ncode.oninput=()=>f.ncode.setCustomValidity('');
+ $('ok').onclick=()=>{const bad=!$('contact').hidden&&!ncodeOk(f.ncode.value);f.ncode.setCustomValidity(bad?'کد ملی درست نیست':'');if(bad)$('ext').hidden=false;if(!f.reportValidity())return;const v=Object.fromEntries(new FormData(f));v.sy=f.sy.checked;v.chg=[...$('hs').children].map(d=>{const [a,b,c]=[...d.querySelectorAll('input')].map(x=>x.value.trim());return {first:a,last:b,date:c}}).filter(h=>h.first||h.last);done(v);save();$('dlg').close();draw()};$('dlg').showModal()}
+function histRow(h){const d=document.createElement('div');d.className='add';for(const [k,t] of [['first','نام قبلی'],['last','نام خانوادگی قبلی'],['date','تاریخ تعویض']]){const i=el('input');i.placeholder=t;i.value=h[k]||'';i.style.width='30%';d.append(i)}$('hs').append(d);datePick(d.children[2]);d.append(el('button','✕',()=>d.remove()));d.lastChild.type='button'}
+function add(role,sex,opt,link){form('ثبت '+role,{sex,life:'a',rel:'f'},opt,({rel,co,...v})=>{const id=String(Date.now());db[id]={...v,sp:[],kids:[],sib:[],rel:{}};link(id,db[id],rel,co);tidy(id)})}
+function setParent(me,key,id){const p=db[me],half=key==='father'?'m':'p';for(const s of [me,...sibs(me).filter(x=>relOf(me,x)!==half)])if(!db[s][key]){db[s][key]=id;join(db[id].kids,s)}
+ const o=p[key==='father'?'mother':'father'];if(o)marry(id,o)}
+function addParent(key,role){const me=cur,p=db[me];add(role,key==='father'?'m':'f',{sfx:()=>'',sy:()=>key==='father'&&p.sy,last:()=>key==='father'?p.last:''},id=>setParent(me,key,id))}
+function addSib(base,role,sex){const b=db[base];add(role,sex,{rel:1,sfx:f=>f.rel.value==='m'?'':sfxOf(b),sy:f=>f.rel.value!=='m'&&b.sy,last:f=>f.rel.value==='m'?'':b.last},(id,n,rel)=>{
+ const group=rel==='f'?[base,...sibs(base).filter(x=>relOf(base,x)==='f')]:[base];
+ for(const s of group){join(db[s].sib,id);join(n.sib,s);db[s].rel[id]=n.rel[s]=rel}
+ for(const k of ['father','mother'])if(b[k]&&(rel==='f'||rel===(k==='father'?'p':'m'))){n[k]=b[k];join(db[b[k]].kids,id)}})}
+function addChild(){const me=cur,p=db[me],mine=p.sex==='m'?'father':'mother',other=p.sex==='m'?'mother':'father';
+ const co=byAge(p.sp.map(s=>s.id));
+ add('فرزند','m',{co:[...co.map(i=>[i,full(db[i])]),['','نامشخص']],coTitle:p.sex==='m'?'مادر':'پدر',sfx:f=>p.sex==='m'?sfxOf(p):db[f.co.value]?sfxOf(db[f.co.value]):'',sy:f=>p.sex==='m'?p.sy:db[f.co.value]?.sy,last:f=>p.sex==='m'?p.last:(db[f.co.value]?.last||'')},(id,n,rel,c)=>{
+  n[mine]=me;p.kids.push(id);if(c){n[other]=c;join(db[c].kids,id)}})}
+function remove(id){$('q').textContent='«'+full(db[id])+'» حذف شود؟ به «حذف‌شده‌ها» می‌رود.';$('ask').showModal();$('nope').onclick=()=>$('ask').close();
+ $('yes').onclick=()=>{delete db[id];for(const p of Object.values(db)){for(const k of ['father','mother'])if(p[k]===id)delete p[k];p.kids=p.kids.filter(x=>x!==id);p.sib=p.sib.filter(x=>x!==id);p.sp=p.sp.filter(x=>x.id!==id);delete p.rel[id]}
+  hist=hist.filter(x=>x!==id);if(cur===id)cur=hist.pop()||'1';save();$('ask').close();draw()}}
+function unlink(box,i){const me=cur,p=db[me],o=db[i],drop=(a,x)=>a.splice(0,a.length,...a.filter(v=>v!==x));
+ const stop=t=>{$('msg').textContent=t};
+ if(box==='sp'&&p.kids.some(k=>db[k].father===i||db[k].mother===i))return stop('این دو فرزند مشترک دارند؛ اول رابطه فرزند را بردارید.');
+ if(box==='sib'&&(p.father&&p.father===o.father||p.mother&&p.mother===o.mother))return stop('این دو والد مشترک دارند؛ اول رابطه والد را از صفحه یکی از آن‌ها بردارید.');
+ openPick('برداشتن رابطه',false);$('list').textContent='فقط رابطه با «'+full(o)+'» برداشته می‌شود و خود شخص می‌ماند.';
+ $('pok').onclick=()=>{if(box==='sp'){p.sp=p.sp.filter(x=>x.id!==i);o.sp=o.sp.filter(x=>x.id!==me)}
+  else if(box==='sib'){drop(p.sib,i);drop(o.sib,me);delete p.rel[i];delete o.rel[me]}
+  else{const [c,a]=box==='parents'?[me,i]:[i,me];for(const k of ['father','mother'])if(db[c][k]===a)delete db[c][k];drop(db[a].kids,c)}
+  $('pick').close();save();draw()}}
+function draw(){const p=db[cur],me=cur;document.documentElement.style.setProperty('--ring',LIFE[p.life][0]);
+ $('name').textContent=full(p)+(p.nick?' ('+p.nick+')':'')+' — '+LIFE[p.life][1];
+ if(p.chg?.length){const h=el('button','🔁',()=>{const o=$('old');if(o){o.remove();return}const b=el('div');b.id='old';for(const c of p.chg)b.append(el('div','قبلاً: '+((c.first||p.first)+' '+(c.last||p.last||'')).trim()+(c.date?' — تاریخ تعویض: '+c.date:'')));$('name').after(b)});h.title='نام قبلی';$('name').append(' ',h)}$('old')?.remove();$('rm').hidden=me==='1';
+ $('ph').style.backgroundImage=p.img?`url(${p.img})`:'';$('pt').textContent=p.img?'':'انتخاب عکس';
+ for(const [box,key,title,roles] of [['pat','father','عمو و عمه',[['عمو','m'],['عمه','f']]],['mat','mother','دایی و خاله',[['دایی','m'],['خاله','f']]]]){const par=p[key];
+  zone(box,title,roles.map(([r,x])=>[r,()=>par?addSib(par,r,x):$('msg').textContent='ابتدا '+(key==='father'?'پدر':'مادر')+' را ثبت کنید.']),
+   par?byAge(sibs(par)).map(i=>sibRole(par,i,[roles[0][0],roles[1][0]])):[])}
+ const par=[['father','پدر'],['mother','مادر']];
+ zone('parents','پدر و مادر',par.filter(([k])=>!p[k]).map(([k,r])=>[r,()=>addParent(k,r)]),par.filter(([k])=>p[k]).map(([k,r])=>card(p[k],r)));
+ $('parents').lastChild.style.setProperty('--n',2);
+ zone('sib','برادر و خواهر',[['برادر',()=>addSib(me,'برادر','m')],['خواهر',()=>addSib(me,'خواهر','f')]],byAge(sibs(me)).map(i=>sibRole(me,i,['برادر','خواهر'])));
+ zone('sp','همسران',[['همسر',()=>add('همسر',p.sex==='m'?'f':'m',{},id=>{marry(me,id);setTimeout(()=>linkKids(me,id))})],['انتخاب از ثبت‌شده',chooseSpouse]],byAge(p.sp.map(x=>x.id)).map(i=>{const s=p.sp.find(x=>x.id===i),m=MAR[s.st],d=card(i,'همسر',m[0],m[1]+' · '+LIFE[db[i].life][1]),sel=el('select');
+   for(const k in MAR)sel.add(new Option(MAR[k][1],k,false,k===s.st));sel.onchange=()=>{s.st=db[i].sp.find(x=>x.id===me).st=sel.value;save();draw()};d.append(sel);if(p.kids.length){const kb=el('button','فرزندان',()=>linkKids(me,i));kb.className='kb';d.append(kb)}return d}));
+ zone('kids','فرزندان',[['فرزند',addChild]],byAge(p.kids).map(i=>{const o=db[i][p.sex==='m'?'mother':'father'];return card(i,(db[i].sex==='m'?'پسر':'دختر')+(p.sp.length>1&&o?' از '+db[o].first:''))}));
+ const nm=i=>i&&db[i]?full(db[i]):'',rows=[['نام',shown(p)],['نام خانوادگی',p.last],['پسوند خانوادگی',sfxOf(p)],['نام مستعار',p.nick],['نام‌های قبلی',(p.chg||[]).map(c=>((c.first||'')+' '+(c.last||'')).trim()+(c.date?' ('+c.date+')':'')).join('، ')],['جنسیت',p.sex==='m'?'مرد':'زن'],['وضعیت حیات',LIFE[p.life][1]],['تاریخ تولد',p.born],['محل تولد',p.place],['پدر',nm(p.father)],['مادر',nm(p.mother)],['همسران',p.sp.map(x=>nm(x.id)+' ('+MAR[x.st][1]+')').join('، ')],['فرزندان',p.kids.map(nm).join('، ')],...(dead(p)?[['تاریخ فوت / شهادت',p.died],['محل فوت / شهادت',p.dplace],['آرامگاه',p.grave],['قطعه',p.plot],['ردیف',p.grow],['شماره',p.gnum]]:[['محل سکونت',p.city],['نشانی',p.addr],['تلفن همراه',p.mobile],['تلفن ثابت',p.tel],['ایمیل',p.email],['تلگرام',p.telegram],['واتساپ',p.whatsapp],['ایتا',p.eitaa],['اینستاگرام',p.insta],['کد ملی',p.ncode]]),['شغل',p.job],['تحصیلات',p.edu],['توضیحات',p.note]];
+ $('card2').replaceChildren(el('button','✕ بستن',()=>$('card2').hidden=true),...rows.filter(x=>x[1]).map(([k,v])=>{const d=el('div');d.append(el('b',k+': '),v);return d}));
+ $('card2').hidden=$('card2').dataset.id!==me||$('card2').hidden;$('card2').dataset.id=me;$('more2').onclick=()=>$('card2').hidden=!$('card2').hidden;
+ $('det').replaceChildren(...[['تولد',p.born],['محل تولد',p.place],['فوت / شهادت',dead(p)?p.died:''],['محل سکونت',p.city],['شغل',p.job],...(dead(p)?[['محل فوت',p.dplace],['آرامگاه',p.grave],['قطعه',p.plot],['ردیف',p.grow],['شماره',p.gnum]]:[]),['توضیحات',p.note]].filter(x=>x[1]).map(x=>el('span',x[0]+': '+x[1])))}
+$('info').onclick=()=>{const p=db[cur];form('مشخصات '+full(p),p,{},({rel,co,...v})=>{const was=!!p.sy;Object.assign(p,v);tidy(cur);if(was!==p.sy)for(const i of patri(cur))db[i].sy=p.sy;if(dead(p))for(const s of p.sp)if(s.st==='c'){s.st='w';const r=db[s.id].sp.find(x=>x.id===cur);if(r)r.st='w'}})};
+$('rm').onclick=()=>remove(cur);$('no').onclick=()=>$('dlg').close();
+$('form').onsubmit=e=>e.preventDefault();$('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('ok').click()}};
+$('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+$('all').onclick=()=>listPick('همه اشخاص',i=>true,i=>{hist.push(cur);cur=i;draw()});
+$('back').onclick=()=>{if(hist.length){cur=hist.pop();draw()}};$('home').onclick=()=>{hist.push(cur);cur='1';draw()};
+function parentsText(i){const p=db[i],n=['father','mother'].filter(k=>p[k]).map(k=>full(db[p[k]]));return n.length?' — فرزند '+n.join(' و '):''}
+function openPick(title,search){$('pok').disabled=false;$('pt2').textContent=title;$('list').replaceChildren();$('q2').hidden=!search;$('pok').hidden=search;$('q2').value='';$('pno').onclick=()=>$('pick').close();$('pick').showModal()}
+function linkKids(a,b){const A=db[a],other=A.sex==='m'?'mother':'father',list=A.kids.filter(k=>!db[k][other]||db[k][other]===b);if(!list.length)return;
+ openPick('کدام فرزندان از «'+full(db[b])+'» هستند؟',false);
+ const boxes=list.map(k=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=db[k][other]===b||A.sp.length===1;l.append(c,el('span',full(db[k])));$('list').append(l);return [k,c]});
+ $('pok').onclick=()=>{for(const [k,c] of boxes){if(c.checked){db[k][other]=b;join(db[b].kids,k)}else if(db[k][other]===b){delete db[k][other];db[b].kids=db[b].kids.filter(x=>x!==k)}}save();$('pick').close();draw()}}
+function line(id){const out=new Set();for(const dir of [['father','mother'],null]){const st=[id];while(st.length){const x=db[st.pop()];for(const n of dir?dir.map(k=>x[k]).filter(Boolean):x.kids)if(!out.has(n)){out.add(n);st.push(n)}}}return out}
+function chooseSpouse(){const me=cur,p=db[me],bad=new Set([me,...line(me),...sibs(me),...p.sp.map(x=>x.id)]);
+ for(const k of ['father','mother'])if(p[k])sibs(p[k]).forEach(x=>bad.add(x));for(const x of sibs(me)){const st=[x];while(st.length)for(const k of db[st.pop()].kids)if(!bad.has(k)){bad.add(k);st.push(k)}}openPick('انتخاب همسر از افراد ثبت‌شده',true);
+ const show=()=>{const t=$('q2').value.trim(),found=Object.keys(db).filter(i=>!bad.has(i)&&db[i].sex!==p.sex&&[full(db[i]),db[i].first,db[i].nick,...(db[i].chg||[]).map(c=>c.first+' '+c.last)].join(' ').includes(t));
+  $('list').replaceChildren(...found.map(i=>el('button',full(db[i])+parentsText(i),()=>{marry(me,i);save();$('pick').close();draw();linkKids(me,i)})));if(!found.length)$('list').textContent='فرد مناسبی پیدا نشد. ابتدا او را ثبت کنید.'};
+ $('q2').oninput=show;show()}
+function reach(id,up){const out=new Set(),st=[id];while(st.length){const x=db[st.pop()];for(const n of up?[x.father,x.mother]:x.kids)if(n&&db[n]&&!out.has(n)){out.add(n);st.push(n)}}return out}
+function listPick(title,ok,done){openPick(title,true);const show=()=>{const t=$('q2').value.trim(),found=Object.keys(db).filter(i=>ok(i)&&[full(db[i]),db[i].first,db[i].nick].join(' ').includes(t));
+ $('list').replaceChildren(...found.map(i=>el('button',full(db[i])+parentsText(i),()=>{$('pick').close();done(i)})));if(!found.length)$('list').textContent='فرد مناسبی پیدا نشد. ابتدا او را ثبت کنید.'};$('q2').oninput=show;show()}
+function ask(title,options,done){setTimeout(()=>{openPick(title,false);$('pok').hidden=true;$('list').replaceChildren(...options.map(([v,t])=>el('button',t,()=>{$('pick').close();done(v)})))})}
+const finish=()=>{save();draw()},tell=t=>$('msg').textContent=t;
+function linkSib(base,other,rel){const group=rel==='f'?[base,...sibs(base).filter(x=>x!==other&&relOf(base,x)==='f')]:[base];
+ for(const k of ['father','mother'])if(rel==='f'||rel===(k==='father'?'p':'m')){const v=db[base][k]||db[other][k];if(v)for(const x of [other,...group])if(!db[x][k]){db[x][k]=v;join(db[v].kids,x)}}
+ for(const x of group){join(db[x].sib,other);join(db[other].sib,x);db[x].rel[other]=db[other].rel[x]=rel}
+ const o=db[other];if(o.father&&o.mother)marry(o.father,o.mother);finish()}
+function chooseSib(base){const bad=new Set([base,...reach(base,true),...reach(base,false),...sibs(base),...db[base].sp.map(x=>x.id)]);
+ for(const k of ['father','mother']){const q=db[base][k];if(q)db[q].sp.forEach(x=>bad.add(x.id))}
+ listPick('انتخاب از ثبت‌شده',i=>!bad.has(i)&&i!==cur,i=>{const x=db[base],y=db[i],st=k=>x[k]&&y[k]?(x[k]===y[k]?'same':'diff'):'?',F=st('father'),M=st('mother');
+  if(F==='diff'&&M==='diff')return tell('پدر و مادر این دو متفاوت‌اند؛ خواهر و برادر خونی نیستند و ثبت نشد.');
+  if(F==='same'&&M==='same')return linkSib(base,i,'f');if(F==='same'&&M==='diff')return linkSib(base,i,'p');if(M==='same'&&F==='diff')return linkSib(base,i,'m');
+  const opt=[];if(F!=='diff'&&M!=='diff')opt.push(['f','تنی']);if(F!=='diff')opt.push(['p','ناتنی (مشترک از پدر)']);if(M!=='diff')opt.push(['m','ناتنی (مشترک از مادر)']);ask('نوع نسبت را مشخص کنید',opt,v=>linkSib(base,i,v))})}
+function choose(box){const me=cur,p=db[me],spouses=p.sp.map(x=>x.id);
+ if(box==='sib')return chooseSib(me);
+ if(box==='pat'||box==='mat'){const par=p[box==='pat'?'father':'mother'];return par?chooseSib(par):tell('ابتدا '+(box==='pat'?'پدر':'مادر')+' را ثبت کنید.')}
+ if(box==='parents'){const free=s=>!p[s==='m'?'father':'mother'],bad=new Set([me,...reach(me,false),...sibs(me),...spouses]);
+  return listPick('انتخاب پدر یا مادر',i=>!bad.has(i)&&free(db[i].sex),i=>{setParent(me,db[i].sex==='m'?'father':'mother',i);finish()})}
+ const mine=p.sex==='m'?'father':'mother',other=p.sex==='m'?'mother':'father',bad=new Set([me,...reach(me,true),...sibs(me),...spouses,...p.kids]);
+ listPick('انتخاب فرزند',i=>!bad.has(i)&&!db[i][mine],i=>{const set=o=>{db[i][mine]=me;join(p.kids,i);if(o){db[i][other]=o;join(db[o].kids,i);marry(me,o)}finish()};
+  if(db[i][other]||!spouses.length)set(db[i][other]);else ask(other==='mother'?'مادر او کیست؟':'پدر او کیست؟',[...spouses.map(x=>[x,full(db[x])]),['','نامشخص']],set)})}
+function ncodeOk(v){const d=String(v).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).trim();if(!d)return true;if(!/^\d{10}$/.test(d)||/^(\d)\1{9}$/.test(d))return false;const m=[...d.slice(0,9)].reduce((t,c,i)=>t+c*(10-i),0)%11;return +d[9]===(m<2?m:11-m)}
+function datePick(inp){const fa=n=>String(n).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]),box=el('span');box.className='dp';
+ const raw=inp.value.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).trim(),m=raw.match(/^(\d{4})(?:\/(\d{1,2})(?:\/(\d{1,2}))?)?$/);
+ const sel=t=>{const x=el('select');x.add(new Option(t,''));box.append(x);return x},Y=sel('سال'),M=sel('ماه'),D=sel('روز');
+ for(let y=1405;y>=1100;y--)Y.add(new Option(fa(y),y));'فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند'.split(' ').forEach((n,i)=>M.add(new Option(n,i+1)));
+ const days=()=>{const v=D.value,n=M.value<=6?31:M.value<12?30:[1,5,9,13,17,22,26,30].includes(Y.value%33)?30:29;D.length=1;for(let d=1;d<=n;d++)D.add(new Option(fa(d),d));D.value=v<=n?v:''};
+ if(m){Y.value=+m[1];M.value=m[2]?+m[2]:'';days();D.value=m[3]?+m[3]:''}else days();
+ const set=()=>{days();M.disabled=!Y.value;D.disabled=!M.value||!Y.value;const two=x=>String(x).padStart(2,'0');inp.value=Y.value?Y.value+(M.value?'/'+two(M.value)+(D.value?'/'+two(D.value):''):''):''};
+ Y.onchange=M.onchange=D.onchange=set;M.disabled=!Y.value;D.disabled=!M.value;
+ inp.type=(!raw||Y.value)?'hidden':'text';inp.after(box)}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),id=cur;i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,400/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);db[id].img=c.toDataURL('image/jpeg',.8);save();draw();URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f);e.target.value=''};
+const TXT=['const family = new Tree();','for (const p of people) link(p);','> searching archive...','SELECT * FROM generations;','if (node.parent) trace(node);','در حال بررسی نسل‌ها...','اتصال شاخه پدری برقرار شد','بایگانی خاطرات خانواده','function relation(a, b) {','  return path.shortest(a, b);','}','01101001 01000100','تحلیل نسبت‌ها ۷۴٪'];
+const wins=[['terminal',66,2],['memo',40,1],['relation.js',56,2.4],['dna.tree',34,1],['link.net',50,1.4]];
+let still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+wins.forEach(([title,h,grow])=>{const w=el('div');w.className='m';w.style.flex=grow+' 1 0';const pre=el('pre');pre.style.height=`calc(var(--u) * ${h})`;w.append(el('b',title),pre);$('wins').append(w);
+ const lines=[''];let text='',n=0;const tick=()=>{let wait=40+Math.random()*130;
+  if(!still&&!document.hidden){if(n>=text.length){text=TXT[Math.random()*TXT.length|0];n=0;lines.push('');if(lines.length>14)lines.shift();wait=300+Math.random()*900}
+   else lines[lines.length-1]+=text[n++];pre.textContent=lines.join('\n')+'▌'}
+  setTimeout(tick,wait)};tick()});
+$('fx').onclick=()=>{still=!still;document.body.classList.toggle('still',still);$('wins').style.visibility=still?'hidden':''};
+if(location.hash==='#still')$('fx').click();
+for(const n of ['pointerdown','keydown','pointermove','wheel'])addEventListener(n,()=>parent.dispatchEvent(new parent.Event(n)),{passive:true,capture:true});
+sync();draw();
+</script></body></html>

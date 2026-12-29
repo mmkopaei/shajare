@@ -29,3 +29,4 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line)
 fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0}textarea{width:100%}
 @media(max-width:600px){.mid{grid-template-columns:1fr 1fr}.mid>:nth-child(2){grid-column:1/-1;order:-1}}
 [data-fx=false] .frame:before{animation:none}
+main.wide{max-width:none;margin:0;padding:0}#pp{display:block;width:100%;border:0}body.onperson #rain{display:none!important}

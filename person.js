@@ -1,75 +1,54 @@
-/* شجره‌نامه من ـ مرحله ۳-الف: صفحه شخص */
+/* شجره‌نامه من ـ مرحله ۳-ب: اتصال صفحه تأییدشده شخص (person.html) به پایگاه داده */
 (function(g){
-const {LIFE}=g.Shajare, COLOR={a:'#38e08a',d:'#8a9296',s:'#ff4d4d',u:'#e8d24a'};
-const MONTHS='فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند'.split(' ');
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const en=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
-const date=d=>d?.y?[d.d,d.m&&MONTHS[d.m-1],d.y].filter(Boolean).join(' '):'';
-const INFO=[['nick','لقب'],['bplace','محل تولد'],['job','شغل'],['city','محل سکونت'],['mobile','تلفن همراه'],['addr','نشانی'],['note','توضیحات']];
-const GRAVE=[['dplace','محل فوت'],['grave','آرامگاه'],['plot','قطعه'],['grow','ردیف'],['gnum','شماره']];
-let cur;
-function page(m,t,say){
- const list=t.live('persons'); if(!t.person(cur))cur=list[0]?.id;
- const p=cur&&t.person(cur), ph=p&&t.data.photos.get(cur), img=ph&&!ph.deleted?ph.data:'';
- const again=()=>page(m,t,say), save=async msg=>{await t.save();again();say(msg)};
- const slot=x=>`<div class="slot">${x}<small>مرحله ۳-ب</small></div>`;
- m.innerHTML=`<div class="box"><div class="bar"><button id="new">+ شخص تازه</button>${p?`<select id="pick" aria-label="انتخاب شخص">${list.map(x=>`<option value="${x.id}" ${x.id===cur?'selected':''}>${esc(t.fullName(x.id))}</option>`).join('')}</select>`:''}</div>
- ${p?`<div class="tree" style="--ring:${COLOR[p.life]}">${slot('پدر')}${slot('مادر')}
- <div class="mid">${slot('خواهر و برادر')}<div><div class="frame"><button class="photo" id="shot" aria-label="انتخاب عکس" ${img?`style="background-image:url('${esc(img)}')"`:''}>${img?'':'افزودن عکس'}</button></div></div>${slot('همسر')}</div>
- <div class="all"><h2>${esc(t.fullName(cur))}</h2><p>${LIFE[p.life]}${p.born?.y?' ـ تولد '+date(p.born):''}</p>
- <button id="info">مشخصات</button> <button id="edit">ویرایش</button>${img?' <button id="nophoto">حذف عکس</button>':''}<input type="file" id="file" accept="image/*" hidden></div>
- <div class="all">${slot('فرزندان')}</div></div><div id="panel" hidden></div>`:'<p>هنوز شخصی ثبت نشده است. فعلاً فقط اطلاعات آزمایشی وارد کنید.</p>'}</div>`;
- const $=s=>m.querySelector(s);
- $('#new').onclick=()=>edit(m,t,say,null);
- if(!p)return;
- $('#pick').onchange=e=>{cur=e.target.value;again()};
- $('#edit').onclick=()=>edit(m,t,say,cur);
- $('#info').onclick=()=>{const d=$('#panel');d.hidden=!d.hidden;
-  const rows=[['جنسیت',p.sex==='m'?'مرد':'زن'],['تاریخ تولد',date(p.born)],...INFO.map(([k,l])=>[l,p[k]]),
-   ...('ds'.includes(p.life)?[['تاریخ فوت',date(p.died)],...GRAVE.map(([k,l])=>[l,p[k]])]:[]),
-   ...(p.hist||[]).map(h=>['نام قبلی',[h.first,h.last,h.date].filter(Boolean).join(' ـ ')])];
-  d.innerHTML='<table>'+rows.filter(r=>r[1]).map(([l,v])=>`<tr><td>${l}</td><td>${esc(v)}</td></tr>`).join('')+'</table>'};
- $('#shot').onclick=()=>$('#file').click();
- $('#file').onchange=async e=>{const f=e.target.files[0],id=cur;if(!f)return;
-  try{const b=await createImageBitmap(f),k=Math.min(1,600/Math.max(b.width,b.height)),c=document.createElement('canvas');
-   c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
-   t.put('photos',{id,person:id,data:c.toDataURL('image/jpeg',.82),deleted:null})}catch(x){return say('این فایل عکس قابل خواندن نیست',true)}
-  await save('عکس ذخیره شد')};
- if(img)$('#nophoto').onclick=async()=>{if($('#nophoto').dataset.sure){t.put('photos',{id:cur,deleted:new Date().toISOString()});await save('عکس حذف شد')}else{$('#nophoto').dataset.sure=1;$('#nophoto').textContent='برای حذف دوباره بزنید'}};
-}
-function edit(m,t,say,id){
- const p=id?t.person(id):{sex:'m',life:'a'};
- const inp=([n,l],v=p[n])=>`<label>${l}<input name="${n}" value="${esc(v)}" autocomplete="off"></label>`;
- const sel=(n,l,o,v)=>`<label>${l}<select name="${n}">${o.map(([k,x])=>`<option value="${k}" ${String(v??'')===String(k)?'selected':''}>${x}</option>`).join('')}</select></label>`;
- const when=(n,l,d={})=>`<fieldset><legend>${l}</legend>${sel(n+'d','روز',[['','ـ'],...Array.from({length:31},(_,i)=>[i+1,(i+1).toLocaleString('fa-IR')])],d.d)}${sel(n+'m','ماه',[['','ـ'],...MONTHS.map((x,i)=>[i+1,x])],d.m)}${inp([n+'y','سال'],d.y??'')}</fieldset>`;
- m.innerHTML=`<form class="box" novalidate><h2>${id?'ویرایش مشخصات':'شخص تازه'}</h2>
- ${inp(['first','نام'])}${inp(['last','نام خانوادگی'])}${sel('sex','جنسیت',[['m','مرد'],['f','زن']],p.sex)}
- ${sel('sayyid','سید / سادات',[['','خیر'],['1','بله']],p.sayyid?'1':'')}${sel('title','محل عنوان برای زن',[['after','سادات پس از نام'],['before','سیده پیش از نام']],p.title||'after')}
- ${inp(['sfx','پسوند خانوادگی (خالی: از پدر)'])}${sel('nosfx','حذف قانونی پسوند',[['','خیر'],['1','بله']],p.sfx===''?'1':'')}
- ${when('b','تاریخ تولد',p.born||{})}${sel('life','وضعیت',Object.entries(LIFE),p.life)}
- <div id="dead">${when('x','تاریخ فوت',p.died||{})}${GRAVE.map(f=>inp(f)).join('')}</div>
- ${INFO.map(f=>inp(f)).join('')}
- <fieldset><legend>افزودن تغییر نام (اختیاری)</legend>${inp(['ofirst','نام قبلی'],'')}${inp(['olast','نام خانوادگی قبلی'],'')}${inp(['odate','تاریخ تعویض'],'')}</fieldset>
- <button>ذخیره</button> <button type="button" id="no">انصراف</button></form>`;
- const f=m.querySelector('form'), dead=()=>f.querySelector('#dead').hidden=!'ds'.includes(f.life.value);
- dead();f.life.onchange=dead;f.first.focus();
- f.querySelector('#no').onclick=()=>page(m,t,say);
- f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');if(b.disabled)return;
-  const v=Object.fromEntries([...new FormData(f)].map(([k,x])=>[k,x.trim()]));
-  if(!v.first)return say('نام لازم است',true);
-  const when=n=>{const y=+en(v[n+'y']),mo=+v[n+'m'],d=+v[n+'d'];if(!v[n+'y']&&!mo&&!d)return null;
-   if(!(y>=1000&&y<=1500))throw Error('سال را چهاررقمی و شمسی وارد کنید');
-   if(d&&!mo)throw Error('برای روز، ماه را هم انتخاب کنید');
-   if(d>(mo<7?31:30))throw Error('روز با ماه سازگار نیست');return {y,m:mo||null,d:d||null}};
-  try{
-   const r={first:v.first,last:v.last,sex:v.sex,life:v.life,sayyid:!!v.sayyid,title:v.title,sfx:v.nosfx?'':v.sfx||null,born:when('b')};
-   for(const [k] of INFO)r[k]=v[k];
-   if('ds'.includes(v.life)){r.died=when('x');for(const [k] of GRAVE)r[k]=v[k];
-    const n=d=>d.y*10000+(d.m||0)*100+(d.d||0);if(r.born&&r.died&&r.died.y<r.born.y||r.born?.d&&r.died?.d&&n(r.died)<n(r.born))throw Error('تاریخ فوت پیش از تولد است')}
-   if(v.ofirst||v.olast)r.hist=[...(p.hist||[]),{first:v.ofirst,last:v.olast,date:v.odate}];
-   b.disabled=true;cur=id?(t.update(id,r),id):t.addPerson(r);
-   await t.save();page(m,t,say);say('ذخیره شد')
-  }catch(x){b.disabled=false;say(x.message,true)}};
-}
-g.PersonPage=page;
+const F='first last sex life nick job edu city addr mobile tel email telegram whatsapp eitaa insta ncode note dplace grave plot grow gnum'.split(' ');
+const fa='۰۱۲۳۴۵۶۷۸۹', pad=n=>String(n).padStart(2,'0');
+const toText=d=>d?.y?d.y+(d.m?'/'+pad(d.m)+(d.d?'/'+pad(d.d):''):''):'';
+const toDate=t=>{const m=String(t||'').replace(/[۰-۹]/g,c=>fa.indexOf(c)).match(/\d+/g);return m?{y:+m[0],m:+m[1]||null,d:+m[2]||null}:null};
+const norm=v=>JSON.stringify(v===undefined||v===false||v===''?null:v);
+const pair=(a,b)=>[a,b].sort().join('|');
+let t,say,root,chain=Promise.resolve();
+const real=i=>i==='1'?root:i, demo=i=>i===root?'1':i;
+function load(){
+ const live=t.live('persons');root=t.data.meta.get('root')?.value;
+ if(!t.person(root))root=live[0]?.id||crypto.randomUUID();
+ const db={};
+ for(const p of live){const o=db[demo(p.id)]={sp:[],kids:[],sib:[],rel:{}};
+  for(const k of F)if(p[k]!=null)o[k]=p[k];
+  if(p.sfx!=null)o.sfx=p.sfx;
+  Object.assign(o,{sy:!!p.sayyid,tt:p.title==='before'?'b':'a',chg:p.hist||[],born:toText(p.born),died:toText(p.died),place:p.bplace||''});
+  const ph=t.data.photos.get(p.id);if(ph&&!ph.deleted)o.img=ph.data}
+ if(!db['1'])db['1']={first:'شخص',last:'اصلی',sex:'m',life:'a',sp:[],kids:[],sib:[],rel:{}};
+ const D=i=>db[demo(i)];
+ for(const l of t.live('parents'))if(D(l.child)&&D(l.parent)){D(l.child)[l.role]=demo(l.parent);D(l.child)[l.role==='father'?'ft':'mt']=l.type;D(l.parent).kids.push(demo(l.child))}
+ for(const m of t.live('marriages'))if(D(m.a)&&D(m.b)){const st=m.status==='d'?'v':m.status;D(m.a).sp.push({id:demo(m.b),st});D(m.b).sp.push({id:demo(m.a),st})}
+ for(const s of t.live('siblings'))if(D(s.a)&&D(s.b))for(const [x,y] of [[s.a,s.b],[s.b,s.a]]){D(x).sib.push(demo(y));D(x).rel[demo(y)]=s.kind}
+ return db}
+function put(store,rec){const old=t.data[store].get(rec.id);
+ if(!old||Object.keys(rec).some(k=>k==='sfx'?old[k]!==rec[k]&&!(old[k]==null&&rec[k]==null):norm(old[k])!==norm(rec[k])))t.put(store,rec)}
+function links(store,want,key,alive){const have=new Map(t.live(store).map(r=>[key(r),r]));
+ for(const [k,w] of want){put(store,{...w,id:have.get(k)?.id||crypto.randomUUID()});have.delete(k)}
+ for(const r of have.values())if(alive(r))t.put(store,{id:r.id,deleted:new Date().toISOString()})}
+function write(db){
+ const ids=new Set(),P=new Map(),M=new Map(),S=new Map();
+ for(const [i,o] of Object.entries(db)){const id=real(i);ids.add(id);
+  const r={id,sayyid:!!o.sy,title:o.tt==='b'?'before':'after',hist:o.chg?.length?o.chg:null,born:toDate(o.born),died:toDate(o.died),bplace:o.place||'',sfx:o.sfx??null,deleted:null};
+  for(const k of F)r[k]=o[k]||'';
+  put('persons',r);
+  const ph=t.data.photos.get(id);if(o.img&&(ph?.data!==o.img||ph.deleted))t.put('photos',{id,person:id,data:o.img,deleted:null});
+  for(const [role,tk] of [['father','ft'],['mother','mt']])if(db[o[role]]){const parent=real(o[role]);P.set(id+'|'+parent,{child:id,parent,role,type:o[tk]||'bio'})}
+  for(const s of o.sp)if(db[s.id]){const b=real(s.id),k=pair(id,b);if(!M.has(k))M.set(k,{a:id,b,status:s.st==='v'?'d':s.st})}
+  for(const x of o.sib)if(db[x]){const b=real(x),k=pair(id,b);if(!S.has(k))S.set(k,{a:id,b,kind:o.rel[x]||'f'})}}
+ for(const p of t.live('persons'))if(!ids.has(p.id))t.remove(p.id);
+ const both=(a,b)=>ids.has(a)&&ids.has(b);
+ /* جفت‌ها بدون توجه به ترتیب مقایسه می‌شوند */
+ const have=(store)=>new Map(t.live(store).map(r=>[pair(r.a,r.b),r]));
+ for(const [map,store] of [[M,'marriages'],[S,'siblings']]){const h=have(store);for(const [k,w] of map){const old=h.get(k);if(old){w.a=old.a;w.b=old.b}}}
+ links('parents',P,r=>r.child+'|'+r.parent,r=>both(r.child,r.parent));
+ links('marriages',M,r=>pair(r.a,r.b),r=>both(r.a,r.b));
+ links('siblings',S,r=>pair(r.a,r.b),r=>both(r.a,r.b));
+ put('meta',{id:'root',value:root})}
+g.PersonStore={load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
+g.PersonPage=(m,tree,s,fx)=>{t=tree;say=s;m.classList.add('wide');
+ m.innerHTML=`<iframe id="pp" title="صفحه شخص" src="person.html${fx?'':'#still'}" allowfullscreen></iframe>`;
+ const f=m.firstChild;f.style.height=innerHeight-document.querySelector('#head').offsetHeight+'px'};
 })(window);
