@@ -143,11 +143,12 @@ function addChild(){const me=cur,p=db[me],mine=p.sex==='m'?'father':'mother',oth
  const co=byAge(p.sp.map(s=>s.id));
  add('فرزند','m',{co:[...co.map(i=>[i,full(db[i])]),['','نامشخص']],coTitle:p.sex==='m'?'مادر':'پدر',sfx:f=>p.sex==='m'?sfxOf(p):db[f.co.value]?sfxOf(db[f.co.value]):'',sy:f=>p.sex==='m'?p.sy:db[f.co.value]?.sy,last:f=>p.sex==='m'?p.last:(db[f.co.value]?.last||'')},(id,n,rel,c)=>{
   n[mine]=me;p.kids.push(id);if(c){n[other]=c;join(db[c].kids,id)}})}
-function remove(id){$('q').textContent='«'+full(db[id])+'» حذف شود؟ به «حذف‌شده‌ها» می‌رود و قابل بازیابی است.';$('ask').showModal();$('nope').onclick=()=>$('ask').close();
+function remove(i){if(parent.PersonStore.isView(i)){$('msg').textContent='این شخص «فقط دیدن» است.';return}doRemove(i)}
+function doRemove(id){$('q').textContent='«'+full(db[id])+'» حذف شود؟ به «حذف‌شده‌ها» می‌رود و قابل بازیابی است.';$('ask').showModal();$('nope').onclick=()=>$('ask').close();
  $('yes').onclick=()=>{delete db[id];for(const p of Object.values(db)){for(const k of ['father','mother'])if(p[k]===id)delete p[k];p.kids=p.kids.filter(x=>x!==id);p.sib=p.sib.filter(x=>x!==id);p.sp=p.sp.filter(x=>x.id!==id);delete p.rel[id]}
   hist=hist.filter(x=>x!==id);if(cur===id)cur=hist.pop()||'1';save();$('ask').close();draw()}}
 function unlink(box,i){const side=box==='pat'?'father':box==='mat'?'mother':'',me=side?db[cur][side]:cur,p=db[me],o=db[i],drop=(a,x)=>a.splice(0,a.length,...a.filter(v=>v!==x));
- const stop=t=>{$('msg').textContent=t};
+ const stop=t=>{$('msg').textContent=t};if(parent.PersonStore.isView(me)&&parent.PersonStore.isView(i))return stop('این رابطه «فقط دیدن» است.');
  if(box==='sp'&&p.kids.some(k=>db[k].father===i||db[k].mother===i))return stop('این دو فرزند مشترک دارند؛ اول رابطه فرزند را بردارید.');
  if((box==='sib'||side)&&(p.father&&p.father===o.father||p.mother&&p.mother===o.mother))return stop('این دو والد مشترک دارند؛ اول رابطه والد را از صفحه یکی از آن‌ها بردارید.');
  if(side)box='sib';openPick('برداشتن رابطه',false);$('list').textContent='فقط رابطه با «'+full(o)+'» برداشته می‌شود و خود شخص می‌ماند.';
@@ -157,7 +158,7 @@ function unlink(box,i){const side=box==='pat'?'father':box==='mat'?'mother':'',m
   $('pick').close();save();draw()}}
 function draw(){const p=db[cur],me=cur;document.documentElement.style.setProperty('--ring',LIFE[p.life][0]);
  $('name').textContent=full(p)+(p.nick?' ('+p.nick+')':'')+' — '+LIFE[p.life][1];
- if(p.chg?.length){const h=el('button','🔁',()=>{const o=$('old');if(o){o.remove();return}const b=el('div');b.id='old';for(const c of p.chg)b.append(el('div','قبلاً: '+((c.first||p.first)+' '+(c.last||p.last||'')).trim()+(c.date?' — تاریخ تعویض: '+c.date:'')));$('name').after(b)});h.title='نام قبلی';$('name').append(' ',h)}$('old')?.remove();$('rm').hidden=$('mk').hidden=me==='1';
+ if(p.chg?.length){const h=el('button','🔁',()=>{const o=$('old');if(o){o.remove();return}const b=el('div');b.id='old';for(const c of p.chg)b.append(el('div','قبلاً: '+((c.first||p.first)+' '+(c.last||p.last||'')).trim()+(c.date?' — تاریخ تعویض: '+c.date:'')));$('name').after(b)});h.title='نام قبلی';$('name').append(' ',h)}$('old')?.remove();$('rm').hidden=$('mk').hidden=me==='1';if(parent.PersonStore.isView(me)){$('rm').hidden=true;$('msg').textContent='این شخص «فقط دیدن» است؛ با دکمه مشخصات یادداشت اصلاح بگذارید.'}
  $('ph').style.backgroundImage=p.img?`url(${p.img})`:'';$('pt').textContent=p.img?'':'انتخاب عکس';
  for(const [box,key,title,roles] of [['pat','father','عمو و عمه',[['عمو','m'],['عمه','f']]],['mat','mother','دایی و خاله',[['دایی','m'],['خاله','f']]]]){const par=p[key];
   zone(box,title,roles.map(([r,x])=>[r,()=>par?addSib(par,r,x):$('msg').textContent='ابتدا '+(key==='father'?'پدر':'مادر')+' را ثبت کنید.']),
@@ -173,7 +174,11 @@ function draw(){const p=db[cur],me=cur;document.documentElement.style.setPropert
  $('card2').replaceChildren(el('button','✕ بستن',()=>$('card2').hidden=true),...rows.filter(x=>x[1]).map(([k,v])=>{const d=el('div');d.append(el('b',k+': '),v);return d}));
  $('card2').hidden=$('card2').dataset.id!==me||$('card2').hidden;$('card2').dataset.id=me;$('more2').onclick=()=>$('card2').hidden=!$('card2').hidden;
  $('det').replaceChildren(...[['تولد',p.born],['محل تولد',p.place],['فوت / شهادت',dead(p)?p.died:''],['محل سکونت',p.city],['شغل',p.job],...(dead(p)?[['محل فوت',p.dplace],['آرامگاه',p.grave],['قطعه',p.plot],['ردیف',p.grow],['شماره',p.gnum]]:[]),['توضیحات',p.note]].filter(x=>x[1]).map(x=>el('span',x[0]+': '+x[1])))}
-$('info').onclick=()=>{const p=db[cur];form('مشخصات '+full(p),p,{sibsOf:cur},({rel,co,...v})=>{for(const s of $('sibs').querySelectorAll('select'))if(s.value!==s.dataset.was)setRel(cur,s.dataset.id,s.value);const was=!!p.sy;Object.assign(p,v);tidy(cur);if(was!==p.sy)for(const i of patri(cur))db[i].sy=p.sy;if(dead(p))for(const s of p.sp)if(s.st==='c'){s.st='w';const r=db[s.id].sp.find(x=>x.id===cur);if(r)r.st='w'}})};
+function noteBox(){const S=parent.PersonStore;openPick('یادداشت اصلاح (این شخص «فقط دیدن» است)',false);
+ const a=el('textarea');a.rows=5;a.value=S.note(cur);$('list').replaceChildren(el('p','اگر اطلاعاتی نادرست یا ناقص است، اینجا بنویسید.'),a);
+ $('pok').onclick=()=>{S.setNote(cur,a.value.trim());$('pick').close()}}
+document.addEventListener('click',e=>{if(parent.PersonStore.isView(cur)&&e.target.closest('#ph')){e.stopPropagation();e.preventDefault()}},true);
+$('info').onclick=()=>{if(parent.PersonStore.isView(cur))return noteBox();const p=db[cur];form('مشخصات '+full(p),p,{sibsOf:cur},({rel,co,...v})=>{for(const s of $('sibs').querySelectorAll('select'))if(s.value!==s.dataset.was)setRel(cur,s.dataset.id,s.value);const was=!!p.sy;Object.assign(p,v);tidy(cur);if(was!==p.sy)for(const i of patri(cur))db[i].sy=p.sy;if(dead(p))for(const s of p.sp)if(s.st==='c'){s.st='w';const r=db[s.id].sp.find(x=>x.id===cur);if(r)r.st='w'}})};
 $('rm').onclick=()=>remove(cur);$('no').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>e.preventDefault();$('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('ok').click()}};
 $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};

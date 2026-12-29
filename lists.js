@@ -9,7 +9,7 @@ function relations(t,id){const r=[];
  for(const [s,label] of [['marriages','همسر: '],['siblings','خواهر / برادر: ']])for(const x of t.live(s))if(x.a===id||x.b===id)r.push(label+name(t,x.a===id?x.b:x.a));
  return r}
 function stat(m,t,say,k){const [title,fit]=KINDS[k],root=t.data.meta.get('root')?.value,l=t.live('persons').filter(fit);
- m.innerHTML=`<div class="box"><h2>${title} (${l.length.toLocaleString('fa-IR')})</h2>${l.map(p=>`<div class="row" data-id="${p.id}"><span><b>${esc(name(t,p.id))}</b><small>${esc(parents(t,p.id))}</small></span><button class="ed">ویرایش</button>${p.id===root?'<small>شخص اصلی</small>':'<button class="rm">حذف</button>'}</div>`).join('')||'<p>کسی در این گروه نیست.</p>'}<button data-act="home">بازگشت</button></div>`;
+ m.innerHTML=`<div class="box"><h2>${title} (${l.length.toLocaleString('fa-IR')})</h2>${l.map(p=>`<div class="row" data-id="${p.id}"><span><b>${esc(name(t,p.id))}</b><small>${esc(parents(t,p.id))}</small></span><button class="ed">ویرایش</button>${PersonStore.isView&&t.data.meta.get('viewonly')?.value?.includes(p.id)?'<small>فقط دیدن</small>':p.id===root?'<small>شخص اصلی</small>':'<button class="rm">حذف</button>'}</div>`).join('')||'<p>کسی در این گروه نیست.</p>'}<button data-act="home">بازگشت</button></div>`;
  m.querySelectorAll('.row').forEach(row=>{const id=row.dataset.id,rm=row.querySelector('.rm');
   row.querySelector('.ed').onclick=()=>{PersonStore.target=id;openPage('people')};
   if(rm)rm.onclick=async()=>{if(!rm.dataset.sure){rm.dataset.sure=1;rm.textContent='برای حذف دوباره بزنید';return}

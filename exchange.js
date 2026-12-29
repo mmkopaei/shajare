@@ -11,14 +11,15 @@ function metaId(t,id){const m=t.data.meta.get(id);if(m)return m.value;const v=cr
 const clean=(r,priv)=>Object.fromEntries(Object.entries(r).filter(([k])=>priv||!PRIVATE.includes(k)));
 
 /* ids=null یعنی همه؛ startId در پاسخ عضو همان شناسه فایل شروع است */
-async function makeFile(t,pass,{ids=null,includePrivate=false,startId=null}={}){
- if(!pass||pass.length<6)throw Error('گذرواژه دست‌کم ۶ نویسه باشد');
+async function makeFile(t,pass,{ids=null,includePrivate=false,startId=null,photos=true,view=[],person=null}={}){
+ if(pass&&pass.length<6)throw Error('گذرواژه دست‌کم ۶ نویسه باشد');
  const set=ids&&new Set(ids), isStart=!startId;startId=startId||crypto.randomUUID();
  const inSet=(s,r)=>!set||(s==='persons'?set.has(r.id):s==='photos'?set.has(r.person):s==='parents'?set.has(r.child)&&set.has(r.parent):set.has(r.a)&&set.has(r.b));
- const records={};for(const s of ALL)records[s]=[...t.data[s].values()].filter(r=>inSet(s,r)).map(r=>clean(r,includePrivate));
- const info={app:'shajare',format:FORMAT,dataset:metaId(t,'dataset'),install:metaId(t,'install:'+t.db.name),startId,date:new Date().toISOString(),counts:Object.fromEntries(ALL.map(s=>[s,records[s].length]))};
+ const records={};for(const s of ALL)records[s]=(s==='photos'&&!photos?[]:[...t.data[s].values()]).filter(r=>inSet(s,r)).map(r=>clean(r,includePrivate));
+ const info={app:'shajare',format:FORMAT,dataset:metaId(t,'dataset'),install:metaId(t,'install:'+t.db.name),startId,date:new Date().toISOString(),counts:Object.fromEntries(ALL.map(s=>[s,records[s].length])),view,person,notes:[...t.data.meta.values()].filter(r=>r.id.startsWith('note:')&&r.value).map(r=>({id:r.id.slice(5),text:r.value}))};
  if(isStart)t.put('meta',{id:'start:'+startId,value:records}); /* نسخه مبنا برای تشخیص طرف تغییر */
  await t.save();
+ if(!pass)return JSON.stringify({app:'shajare',format:FORMAT,body:JSON.stringify({info,records})});
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pass,salt),enc.encode(JSON.stringify({info,records})));
  return JSON.stringify({app:'shajare',format:FORMAT,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(data))});
@@ -27,15 +28,15 @@ async function openFile(text,pass){
  let f;try{f=JSON.parse(text)}catch(e){throw Error('فایل تبادل معتبر نیست')}
  if(f.app!=='shajare')throw Error('فایل تبادل این برنامه نیست');
  if(f.format>FORMAT)throw Error('فایل با نسخه جدیدتر ساخته شده؛ برنامه را به‌روز کنید');
- try{const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(f.iv)},await key(pass,bin(f.salt)),bin(f.data));
-  const o=JSON.parse(dec.decode(p));for(const s of ALL)if(o.records[s].length!==o.info.counts[s])throw 0;return o}
+ if(f.kind==='backup')throw Error('این فایل پشتیبان است، نه فایل تبادل');
+ try{const o=JSON.parse(f.body||dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(f.iv)},await key(pass,bin(f.salt)),bin(f.data))));for(const s of ALL)if(o.records[s].length!==o.info.counts[s])throw 0;return o}
  catch(e){throw Error('گذرواژه نادرست است یا فایل خراب شده')}
 }
 /* فقط روی دستگاه خالی عضو */
 async function importStart(t,text,pass){
  const o=await openFile(text,pass);if(t.data.persons.size)throw Error('این دستگاه خالی نیست');
  for(const s of ALL)for(const r of o.records[s]){t.data[s].set(r.id,r);t.dirty.add(s+'|'+r.id)}
- t.put('meta',{id:'dataset',value:o.info.dataset});t.put('meta',{id:'start',value:o.info.startId});await t.save();return o.info;
+ t.put('meta',{id:'dataset',value:o.info.dataset});t.put('meta',{id:'start',value:o.info.startId});t.put('meta',{id:'root',value:o.info.person});t.put('meta',{id:'viewonly',value:o.info.view});await t.save();return o.info;
 }
 const body=r=>{const {rev,by,at,...x}=r;return x};
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);

@@ -33,3 +33,4 @@ main.wide{max-width:none;margin:0;padding:0}#pp{display:block;width:100%;border:
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(6em,1fr));gap:8px}.stats div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:1.6em}.chk input{width:auto}
 #pw[hidden]{display:none}
 .row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.row span{flex:1}.row small{display:block;color:var(--mute)}.stats button{display:block}
+.pw[hidden]{display:none}
