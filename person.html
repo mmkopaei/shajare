@@ -115,7 +115,7 @@ function form(title,data,opt,done){const f=$('form');f.reset();$('ft').textConte
  for(const k of ['ft','mt'])f[k].value=data[k]||'bio';if(!f.tt.value)f.tt.value='a';$('hs').replaceChildren();sibRows(opt.sibsOf);(data.chg||[]).forEach(histRow);$('addh').onclick=()=>histRow({});
  const inherit=()=>{const on=opt.sy?!!opt.sy(f):false;f.sy.disabled=on;f.sy.checked=opt.sy?on:!!data.sy};inherit();
  let sx=f.sfx.value=opt.sfx?opt.sfx(f)||'':sfxOf(data);let auto=opt.last?(f.last.value=opt.last(f)):'';f.co.onchange=f.rel.onchange=()=>{if(opt.last&&f.last.value===auto)auto=f.last.value=opt.last(f);if(opt.sfx&&f.sfx.value===sx)sx=f.sfx.value=opt.sfx(f)||'';inherit()};
- f.querySelectorAll('.dp').forEach(x=>x.remove());[f.born,f.died].forEach(datePick);
+ f.querySelectorAll('.dp').forEach(x=>x.remove());for(const k of ['born','died'])f[k].value=data[k]||'';[f.born,f.died].forEach(datePick);
  const vis=()=>{const d=f.life.value==='d'||f.life.value==='s';$('dead').hidden=!d;$('contact').hidden=d};f.life.onchange=vis;vis();
  $('ext').hidden=true;$('more').onclick=()=>$('ext').hidden=!$('ext').hidden;f.ncode.setCustomValidity('');f.ncode.oninput=()=>f.ncode.setCustomValidity('');
  $('ok').onclick=()=>{const bad=!$('contact').hidden&&!ncodeOk(f.ncode.value);f.ncode.setCustomValidity(bad?'کد ملی درست نیست':'');if(bad)$('ext').hidden=false;if(!f.reportValidity())return;const v=Object.fromEntries(new FormData(f));v.sy=f.sy.checked;v.chg=[...$('hs').children].map(d=>{const [a,b,c]=[...d.querySelectorAll('input')].map(x=>x.value.trim());return {first:a,last:b,date:c}}).filter(h=>h.first||h.last);const go=()=>{done(v);save();$('dlg').close();draw()},same=opt.dup?twins(v):[];if(!same.length)return go();
