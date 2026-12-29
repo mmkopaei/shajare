@@ -1,5 +1,5 @@
 (async()=>{
-const $=s=>document.querySelector(s), VER='۰.۶.۲', A=Auth;
+const $=s=>document.querySelector(s), VER='۰.۷.۰', A=Auth;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S, state='gate', last=Date.now(), timer, install;
 function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,5000)}
@@ -37,17 +37,20 @@ function enter(){view('app');page('home')}
 const MENU={'خانه':[['home','صفحه نخست']],'اشخاص':[['people','صفحه شخص و ثبت']],'داده‌ها':[['backup','پشتیبان و بازیابی']],
  'امنیت':[['password','تغییر گذرواژه'],['logs','سوابق امنیتی']],'برنامه':[['settings','تنظیمات'],['about','درباره و پشتیبانی'],['quit','خروج از برنامه']]};
 $('#nav').innerHTML=Object.entries(MENU).map(([t,i])=>`<details name="m"><summary>${t}</summary><div>${i.map(([a,l])=>link(a,l)).join('')}</div></details>`).join('');
+window.openPage=page;
 async function page(p){const m=$('#main'),u=await A.user();m.classList.toggle('wide',p==='people');document.body.classList.toggle('onperson',p==='people');
  if(p==='home'){m.innerHTML=`<div class="box"><h2>خوش آمدید، ${esc(u.name)}</h2><p>ورود و امنیت پایه آماده است. ثبت اشخاص از منوی «اشخاص» در دسترس است.</p>${Backup.dashboard(tree)}${install?link('install','نصب برنامه روی این دستگاه'):''}</div>`}
+ else if(p.startsWith('stat:'))Lists.stat(m,tree,say,p.slice(5));
+ else if(p==='bin')Lists.bin(m,tree,say);
  else if(p==='backup')Backup.page(m,tree,say);
  else if(p==='people')PersonPage(m,tree,say,S.fx);
  else if(p==='password')form(m,'تغییر گذرواژه',[['old','گذرواژه فعلی'],...NEW],'تغییر گذرواژه',async v=>{const c=await A.change(v.old,v.pass);showCode(c,()=>{enter();say('گذرواژه تغییر کرد')})});
- else if(p==='logs'){const L=await A.logs();m.innerHTML=`<div class="box scroll"><h2>سوابق امنیتی و خطاها</h2><table>${L.map(r=>`<tr><td>${new Date(r.at).toLocaleString('fa-IR')}</td><td>${esc(r.type)}</td><td>${esc(r.note)}</td></tr>`).join('')}</table></div>`}
+ else if(p==='logs'){const L=await A.logs();m.innerHTML=`<div class="box scroll"><h2>سوابق فعالیت و خطاها</h2><table>${L.map(r=>`<tr><td>${new Date(r.at).toLocaleString('fa-IR')}</td><td>${esc(r.type)}</td><td>${esc(r.note)}</td></tr>`).join('')}</table></div>`}
  else if(p==='settings'){const sel=(n,l,o)=>`<label>${l}<select name="${n}">${o.map(([v,t])=>`<option value="${v}" ${String(S[n])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
   m.innerHTML=`<div class="box"><h2>تنظیمات</h2>${sel('lock','قفل خودکار پس از',[[1,'۱ دقیقه'],[5,'۵ دقیقه'],[10,'۱۰ دقیقه'],[30,'۳۰ دقیقه']])}${sel('fx','جلوه‌های متحرک',[[true,'روشن'],[false,'خاموش']])}${sel('theme','پوسته',[['dark','شب'],['light','روز']])}${sel('font','فونت',[['VazirFD','وزیرمتن'],['Tahoma','تاهوما']])}${sel('size','اندازه فونت',[[14,'کوچک'],[16,'متوسط'],[19,'بزرگ']])}${link('reset','بازگشت به حالت اولیه')}</div>`;
   m.querySelectorAll('select').forEach(e=>e.onchange=()=>set({[e.name]:e.name==='fx'?e.value==='true':['lock','size'].includes(e.name)?+e.value:e.value}))}
  else if(p==='about'){const id=tree.data.meta.get('install:'+tree.db.name)?.value||(()=>{const v=crypto.randomUUID();tree.put('meta',{id:'install:'+tree.db.name,value:v});tree.save();return v})();
-  m.innerHTML=`<div class="box"><h2>شجره‌نامه من</h2><p>نسخه ${VER}، مرحله ۴</p><p>شناسه نصب: <bdi>${id}</bdi></p><p>پشتیبانی: مهدی محسنی کوپائی. برای گزارش خطا، تصویر صفحه «سوابق امنیتی» و شماره نسخه را بفرستید.</p><p>نصب: در Chrome دکمه «نصب برنامه» یا منوی ⋮ و گزینه نصب. حذف: در پنجره برنامه، منوی ⋮ و Uninstall. هنگام حذف، گزینه پاک کردن داده‌ها را علامت نزنید.</p></div>`}
+  m.innerHTML=`<div class="box"><h2>شجره‌نامه من</h2><p>نسخه ${VER}، مرحله ۴ (تکمیلی)</p><p>شناسه نصب: <bdi>${id}</bdi></p><p>پشتیبانی: مهدی محسنی کوپائی. برای گزارش خطا، تصویر صفحه «سوابق امنیتی» و شماره نسخه را بفرستید.</p><p>نصب: در Chrome دکمه «نصب برنامه» یا منوی ⋮ و گزینه نصب. حذف: در پنجره برنامه، منوی ⋮ و Uninstall. هنگام حذف، گزینه پاک کردن داده‌ها را علامت نزنید.</p></div>`}
 }
 async function set(x){Object.assign(S,x);apply();document.documentElement.dataset.fx=S.fx;await A.save(S);say('تنظیمات ذخیره شد')}
 const ACT={lock,forgot,back:gate,

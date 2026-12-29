@@ -25,6 +25,7 @@ async function verify(field,value){const u=await get('users','admin');
  u.fails++;if(u.fails>=MAX){u.fails=0;u.until=Date.now()+WAIT}await put('users',u);await log('ورود ناموفق');
  throw Error(u.until>Date.now()?'پنج تلاش نادرست؛ ورود ۵ دقیقه بسته شد':(field==='code'?'کد بازیابی نادرست است':'نام کاربری یا گذرواژه نادرست است'))}
 g.Auth={log,
+ confirm:pass=>verify('pass',pass),
  async init(d){db=d},
  user:()=>get('users','admin'),
  async create(name,pass){if(await get('users','admin'))throw Error('مدیر قبلاً ساخته شده');if(!name.trim())throw Error('نام کاربری لازم است');

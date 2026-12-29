@@ -38,7 +38,7 @@ function write(db){
   for(const [role,tk] of [['father','ft'],['mother','mt']])if(db[o[role]]){const parent=real(o[role]);P.set(id+'|'+parent,{child:id,parent,role,type:o[tk]||'bio'})}
   for(const s of o.sp)if(db[s.id]){const b=real(s.id),k=pair(id,b);if(!M.has(k))M.set(k,{a:id,b,status:s.st==='v'?'d':s.st})}
   for(const x of o.sib)if(db[x]){const b=real(x),k=pair(id,b);if(!S.has(k))S.set(k,{a:id,b,kind:o.rel[x]||'f'})}}
- for(const p of t.live('persons'))if(!ids.has(p.id))t.remove(p.id);
+ for(const p of t.live('persons'))if(!ids.has(p.id)){Auth.log('حذف شخص',[p.first,p.last].join(' '));t.remove(p.id)}
  const both=(a,b)=>ids.has(a)&&ids.has(b);
  /* جفت‌ها بدون توجه به ترتیب مقایسه می‌شوند */
  const have=(store)=>new Map(t.live(store).map(r=>[pair(r.a,r.b),r]));
@@ -55,7 +55,7 @@ function restore(id){t.restore(id);
  const alive=t.live('parents').filter(l=>t.person(l.child)&&t.person(l.parent));
  for(const l of alive)if((l.parent===id||l.child===id)&&alive.some(x=>x!==l&&!x.deleted&&x.child===l.child&&x.role===l.role&&!t.data.parents.get(x.id).deleted))t.put('parents',{id:l.id,deleted:new Date().toISOString()});
  persist()}
-g.PersonStore={deleted,restore,setRoot,load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
+g.PersonStore={init(tree,s){t=tree;say=s},take(){const i=this.target;this.target=null;return i&&t.person(i)?demo(i):null},deleted,restore,setRoot,load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
 g.PersonPage=(m,tree,s,fx)=>{t=tree;say=s;m.classList.add('wide');
  m.innerHTML=`<iframe id="pp" title="صفحه شخص" src="person.html${fx?'':'#still'}" allowfullscreen></iframe>`;
  const f=m.firstChild;f.style.height=innerHeight-document.querySelector('#head').offsetHeight+'px'};

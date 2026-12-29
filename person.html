@@ -178,10 +178,7 @@ $('rm').onclick=()=>remove(cur);$('no').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>e.preventDefault();$('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('ok').click()}};
 $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
 $('mk').onclick=()=>{parent.PersonStore.setRoot(db,cur);location.reload()};
-$('bin').onclick=()=>{openPick('حذف‌شده‌ها',false);$('pok').hidden=true;const l=parent.PersonStore.deleted();
- $('list').replaceChildren(...l.map(x=>el('button','↩ بازیابی: '+x.name+' (حذف در '+x.when+')',()=>{parent.PersonStore.restore(x.id);location.reload()})));if(!l.length)$('list').textContent='شخص حذف‌شده‌ای نیست.'};
-$('new').onclick=()=>add('شخص جدید','m',{},id=>{hist.push(cur);cur=id});
-$('all').onclick=()=>listPick('همه اشخاص',i=>true,i=>{hist.push(cur);cur=i;draw()});
+$('bin').onclick=()=>parent.openPage('bin');
 $('back').onclick=()=>{if(hist.length){cur=hist.pop();draw()}};$('home').onclick=()=>{hist.push(cur);cur='1';draw()};
 function parentsText(i){const p=db[i],n=['father','mother'].filter(k=>p[k]).map(k=>full(db[p[k]]));return n.length?' — فرزند '+n.join(' و '):''}
 function openPick(title,search){$('pok').disabled=false;$('pt2').textContent=title;$('list').replaceChildren();$('q2').hidden=!search;$('pok').hidden=search;$('q2').value='';$('pno').onclick=()=>$('pick').close();$('pick').showModal()}
@@ -245,4 +242,5 @@ $('fx').onclick=()=>{still=!still;document.body.classList.toggle('still',still);
 if(location.hash==='#still')$('fx').click();
 for(const n of ['pointerdown','keydown','pointermove','wheel'])addEventListener(n,()=>parent.dispatchEvent(new parent.Event(n)),{passive:true,capture:true});
 sync();draw();
+{const i=parent.PersonStore.take();if(i&&db[i]){cur=i;draw();$('info').click()}}
 </script></body></html>

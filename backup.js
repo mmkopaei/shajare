@@ -33,7 +33,7 @@ function download(text,tag){const a=document.createElement('a');a.href=URL.creat
 const last=t=>{const v=t.data.meta.get('lastBackup')?.value;return v?new Date(v).toLocaleDateString('fa-IR'):''};
 function dashboard(t){const l=t.live('persons'),n=f=>fa(l.filter(f).length),v=t.data.meta.get('lastBackup')?.value;
  const rows=[['کل افراد',()=>true],['زنده',p=>p.life==='a'],['درگذشته',p=>p.life==='d'],['شهید',p=>p.life==='s'],['نامشخص',p=>p.life==='u'],['مرد',p=>p.sex==='m'],['زن',p=>p.sex==='f']];
- return `<div class="stats">${rows.map(([x,f])=>`<div><b>${n(f)}</b>${x}</div>`).join('')}</div>`+
+ return `<div class="stats">${rows.map(([x,f],i)=>{const k=['all','a','d','s','u','m','f'][i];return `<button data-act="stat:${k}"><b>${n(f)}</b>${x}</button>`}).join('')}</div>`+
   `<p>آخرین پشتیبان: ${last(t)||'هنوز تهیه نشده'}</p>`+(l.length&&(!v||Date.now()-new Date(v)>30*864e5)?'<p><b>یادآوری: از منوی «داده‌ها» پشتیبان تهیه کنید.</b></p>':'')}
 function page(m,t,say){
  m.innerHTML=`<div class="box"><h2>پشتیبان‌گیری</h2><p id="last">آخرین پشتیبان: ${last(t)||'هنوز تهیه نشده'}</p>
@@ -48,13 +48,13 @@ function page(m,t,say){
  $('#save').onclick=async()=>{const use=$('#use').checked,a=$('#p1').value;
   if(use&&a.length<6)return say('رمز دست‌کم ۶ نویسه باشد',true);
   if(use&&a!==$('#p2').value)return say('رمز و تکرار آن یکسان نیستند',true);
-  download(await make(t,use?a:''),'backup');t.put('meta',{id:'lastBackup',value:new Date().toISOString()});await t.save();$('#last').textContent='آخرین پشتیبان: '+last(t);$('#p1').value=$('#p2').value='';say('فایل پشتیبان '+(use?'با رمز':'بدون رمز')+' ساخته شد؛ پوشه Downloads را ببینید')};
+  download(await make(t,use?a:''),'backup');await Auth.log('تهیه پشتیبان',use?'با رمز':'بدون رمز');t.put('meta',{id:'lastBackup',value:new Date().toISOString()});await t.save();$('#last').textContent='آخرین پشتیبان: '+last(t);$('#p1').value=$('#p2').value='';say('فایل پشتیبان '+(use?'با رمز':'بدون رمز')+' ساخته شد؛ پوشه Downloads را ببینید')};
  $('#f').onchange=()=>$('#res').innerHTML='';
  $('#check').onclick=async()=>{const file=$('#f').files[0],pass=$('#p3').value;$('#res').innerHTML='';
   if(!file)return say('فایل را انتخاب کنید',true);
   try{const o=await open(await file.text(),pass),live=o.records.persons.filter(p=>!p.deleted).length;
    $('#res').innerHTML=`<p>تاریخ فایل: ${new Date(o.date).toLocaleDateString('fa-IR')} ـ تعداد اشخاص: ${fa(live)}</p><p>پیش از جایگزینی، از اطلاعات فعلی هم یک فایل احتیاطی (${pass?'با همین رمز':'بدون رمز'}) دانلود می‌شود.</p><button id="go">تأیید و بازیابی</button>`;
-   $('#go').onclick=async()=>{$('#go').disabled=true;try{if(t.data.persons.size)download(await make(t,pass),'before-restore');await replace(t,o.records);say('بازیابی شد؛ برنامه دوباره باز می‌شود');setTimeout(()=>location.reload(),2500)}catch(x){say(x.message,true)}};
+   $('#go').onclick=async()=>{$('#go').disabled=true;try{if(t.data.persons.size)download(await make(t,pass),'before-restore');await replace(t,o.records);await Auth.log('بازیابی پشتیبان');say('بازیابی شد؛ برنامه دوباره باز می‌شود');setTimeout(()=>location.reload(),2500)}catch(x){say(x.message,true)}};
   }catch(x){say(x.message,true)}};
 }
 g.Backup={page,dashboard,make,open};
