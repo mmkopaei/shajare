@@ -50,7 +50,7 @@ main{position:relative}main::before{content:"";position:absolute;inset:-4px;bord
 .dp{display:flex!important;gap:4px}#form .dp select{flex:1;width:auto;min-width:0}#form [hidden]{display:none!important}
 .del.cut{left:auto;right:2px}
 </style></head><body>
-<div class="top"><span><button id="back">بازگشت</button> <button id="home">شخص اصلی</button></span><b>شجره‌نامه من</b><span><button id="all">همه اشخاص</button> <button id="fs">⛶ تمام‌صفحه</button> <button id="fx">جلوه‌ها</button></span></div>
+<div class="top"><span><button id="back">بازگشت</button> <button id="home">شخص اصلی</button></span><b>شجره‌نامه من</b><span><button id="mk">★ شخص اصلی شود</button> <button id="all">همه اشخاص</button> <button id="fs">⛶ تمام‌صفحه</button> <button id="fx">جلوه‌ها</button></span></div>
 <div id="msg" role="status"></div>
 <main>
 <section class="zone" id="pat"></section><section class="zone" id="parents"></section><section class="zone" id="mat"></section>
@@ -107,7 +107,7 @@ function half(d,role,id){d.classList.add('half');if(db[id].life==='a')d.style.se
 function sibRole(base,i,names){const h=relOf(base,i),role=names[db[i].sex==='m'?0:1]+REL[h],d=card(i,role);return h==='f'?d:half(d,role,i)}
 function zone(box,title,adds,cards){const a=el('div');a.className='add';for(const [t,fn] of adds)a.append(el('button','＋ '+t,fn));if(box!=='sp')a.append(el('button','انتخاب از ثبت‌شده',()=>choose(box)));
  const c=el('div');c.className='cards';c.style.setProperty('--n',cards.length>8?3:cards.length>4?2:1);if(box==='kids')c.style.setProperty('--n',Math.min(6,cards.length||1));
- c.append(...cards);if(!['pat','mat'].includes(box))for(const d of cards){const u=el('button','✂',()=>unlink(box,d.dataset.id));u.className='del cut';u.title='برداشتن رابطه';d.append(u)}$(box).replaceChildren(el('h3',title),a,c)}
+ c.append(...cards);for(const d of cards){const u=el('button','✂',()=>unlink(box,d.dataset.id));u.className='del cut';u.title='برداشتن رابطه';d.append(u)}$(box).replaceChildren(el('h3',title),a,c)}
 function form(title,data,opt,done){const f=$('form');f.reset();$('ft').textContent=title;
  $('lrel').hidden=!opt.rel;$('lco').hidden=!opt.co;f.co.replaceChildren();f.co.onchange=f.rel.onchange=null;
  if(opt.co){$('cot').textContent=opt.coTitle;for(const [v,t] of opt.co)f.co.add(new Option(t,v))}
@@ -135,18 +135,18 @@ function addChild(){const me=cur,p=db[me],mine=p.sex==='m'?'father':'mother',oth
 function remove(id){$('q').textContent='«'+full(db[id])+'» حذف شود؟ به «حذف‌شده‌ها» می‌رود.';$('ask').showModal();$('nope').onclick=()=>$('ask').close();
  $('yes').onclick=()=>{delete db[id];for(const p of Object.values(db)){for(const k of ['father','mother'])if(p[k]===id)delete p[k];p.kids=p.kids.filter(x=>x!==id);p.sib=p.sib.filter(x=>x!==id);p.sp=p.sp.filter(x=>x.id!==id);delete p.rel[id]}
   hist=hist.filter(x=>x!==id);if(cur===id)cur=hist.pop()||'1';save();$('ask').close();draw()}}
-function unlink(box,i){const me=cur,p=db[me],o=db[i],drop=(a,x)=>a.splice(0,a.length,...a.filter(v=>v!==x));
+function unlink(box,i){const side=box==='pat'?'father':box==='mat'?'mother':'',me=side?db[cur][side]:cur,p=db[me],o=db[i],drop=(a,x)=>a.splice(0,a.length,...a.filter(v=>v!==x));
  const stop=t=>{$('msg').textContent=t};
  if(box==='sp'&&p.kids.some(k=>db[k].father===i||db[k].mother===i))return stop('این دو فرزند مشترک دارند؛ اول رابطه فرزند را بردارید.');
- if(box==='sib'&&(p.father&&p.father===o.father||p.mother&&p.mother===o.mother))return stop('این دو والد مشترک دارند؛ اول رابطه والد را از صفحه یکی از آن‌ها بردارید.');
- openPick('برداشتن رابطه',false);$('list').textContent='فقط رابطه با «'+full(o)+'» برداشته می‌شود و خود شخص می‌ماند.';
+ if((box==='sib'||side)&&(p.father&&p.father===o.father||p.mother&&p.mother===o.mother))return stop('این دو والد مشترک دارند؛ اول رابطه والد را از صفحه یکی از آن‌ها بردارید.');
+ if(side)box='sib';openPick('برداشتن رابطه',false);$('list').textContent='فقط رابطه با «'+full(o)+'» برداشته می‌شود و خود شخص می‌ماند.';
  $('pok').onclick=()=>{if(box==='sp'){p.sp=p.sp.filter(x=>x.id!==i);o.sp=o.sp.filter(x=>x.id!==me)}
   else if(box==='sib'){drop(p.sib,i);drop(o.sib,me);delete p.rel[i];delete o.rel[me]}
   else{const [c,a]=box==='parents'?[me,i]:[i,me];for(const k of ['father','mother'])if(db[c][k]===a)delete db[c][k];drop(db[a].kids,c)}
   $('pick').close();save();draw()}}
 function draw(){const p=db[cur],me=cur;document.documentElement.style.setProperty('--ring',LIFE[p.life][0]);
  $('name').textContent=full(p)+(p.nick?' ('+p.nick+')':'')+' — '+LIFE[p.life][1];
- if(p.chg?.length){const h=el('button','🔁',()=>{const o=$('old');if(o){o.remove();return}const b=el('div');b.id='old';for(const c of p.chg)b.append(el('div','قبلاً: '+((c.first||p.first)+' '+(c.last||p.last||'')).trim()+(c.date?' — تاریخ تعویض: '+c.date:'')));$('name').after(b)});h.title='نام قبلی';$('name').append(' ',h)}$('old')?.remove();$('rm').hidden=me==='1';
+ if(p.chg?.length){const h=el('button','🔁',()=>{const o=$('old');if(o){o.remove();return}const b=el('div');b.id='old';for(const c of p.chg)b.append(el('div','قبلاً: '+((c.first||p.first)+' '+(c.last||p.last||'')).trim()+(c.date?' — تاریخ تعویض: '+c.date:'')));$('name').after(b)});h.title='نام قبلی';$('name').append(' ',h)}$('old')?.remove();$('rm').hidden=$('mk').hidden=me==='1';
  $('ph').style.backgroundImage=p.img?`url(${p.img})`:'';$('pt').textContent=p.img?'':'انتخاب عکس';
  for(const [box,key,title,roles] of [['pat','father','عمو و عمه',[['عمو','m'],['عمه','f']]],['mat','mother','دایی و خاله',[['دایی','m'],['خاله','f']]]]){const par=p[key];
   zone(box,title,roles.map(([r,x])=>[r,()=>par?addSib(par,r,x):$('msg').textContent='ابتدا '+(key==='father'?'پدر':'مادر')+' را ثبت کنید.']),
@@ -166,6 +166,7 @@ $('info').onclick=()=>{const p=db[cur];form('مشخصات '+full(p),p,{},({rel,c
 $('rm').onclick=()=>remove(cur);$('no').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>e.preventDefault();$('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('ok').click()}};
 $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+$('mk').onclick=()=>{parent.PersonStore.setRoot(db,cur);location.reload()};
 $('all').onclick=()=>listPick('همه اشخاص',i=>true,i=>{hist.push(cur);cur=i;draw()});
 $('back').onclick=()=>{if(hist.length){cur=hist.pop();draw()}};$('home').onclick=()=>{hist.push(cur);cur='1';draw()};
 function parentsText(i){const p=db[i],n=['father','mother'].filter(k=>p[k]).map(k=>full(db[p[k]]));return n.length?' — فرزند '+n.join(' و '):''}

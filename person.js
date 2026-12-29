@@ -10,7 +10,7 @@ let t,say,root,chain=Promise.resolve();
 const real=i=>i==='1'?root:i, demo=i=>i===root?'1':i;
 function load(){
  const live=t.live('persons');root=t.data.meta.get('root')?.value;
- if(!t.person(root))root=live[0]?.id||crypto.randomUUID();
+ if(!t.person(root))root=[...live].sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)))[0]?.id||crypto.randomUUID();
  const db={};
  for(const p of live){const o=db[demo(p.id)]={sp:[],kids:[],sib:[],rel:{}};
   for(const k of F)if(p[k]!=null)o[k]=p[k];
@@ -47,7 +47,8 @@ function write(db){
  links('marriages',M,r=>pair(r.a,r.b),r=>both(r.a,r.b));
  links('siblings',S,r=>pair(r.a,r.b),r=>both(r.a,r.b));
  put('meta',{id:'root',value:root})}
-g.PersonStore={load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
+function setRoot(db,i){db[i]&&write(db);root=real(i);t.put('meta',{id:'root',value:root});chain=chain.then(()=>t.save()).catch(()=>say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true))}
+g.PersonStore={setRoot,load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
 g.PersonPage=(m,tree,s,fx)=>{t=tree;say=s;m.classList.add('wide');
  m.innerHTML=`<iframe id="pp" title="صفحه شخص" src="person.html${fx?'':'#still'}" allowfullscreen></iframe>`;
  const f=m.firstChild;f.style.height=innerHeight-document.querySelector('#head').offsetHeight+'px'};
