@@ -71,8 +71,8 @@ class Tree{
   return seen}
  /* پسوند: undefined یعنی ارثی از پدر؛ رشته خالی یعنی حذف شده */
  suffix(id,n=0){const p=this.person(id);if(p.sfx!==undefined&&p.sfx!==null)return p.sfx;const f=this.parent(id,'father');return f&&n<60?this.suffix(f,n+1):''}
- fullName(id,say=this.sayyidSet()){const p=this.person(id);let n=p.first;
-  if(say.has(id)&&!/(^|\s)(سید|سیده|سادات)(\s|$)/.test(n))n=p.sex==='m'?'سید '+n:p.title==='before'?'سیده '+n:n+' سادات';
+ fullName(id,say){const p=this.person(id);let n=p.first;
+  if((say?say.has(id):p.sayyid)&&!/(^|\s)(سید|سیده|سادات)(\s|$)/.test(n))n=p.sex==='m'?'سید '+n:p.title==='before'?'سیده '+n:n+' سادات';
   const l=p.last||'',x=this.suffix(id);return (n+' '+l+(x&&!l.includes(x)?' '+x:'')).trim()}
  /* تاریخ شمسی {y,m?,d?}؛ افراد بدون تاریخ آخر */
  byAge(ids){const k=i=>{const b=this.person(i).born;return b?.y?b.y*10000+(b.m||0)*100+(b.d||0):1e12};return [...ids].sort((a,b)=>k(a)-k(b))}
