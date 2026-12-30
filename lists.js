@@ -2,7 +2,9 @@
 (function(g){
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KINDS={all:['کل افراد',()=>true],a:['زنده',p=>p.life==='a'],d:['درگذشته',p=>p.life==='d'],s:['شهید',p=>p.life==='s'],u:['نامشخص',p=>p.life==='u'],m:['مرد',p=>p.sex==='m'],f:['زن',p=>p.sex==='f']};
-const name=(t,id)=>{const p=t.data.persons.get(id);return p?[p.first,p.last,p.sfx].filter(Boolean).join(' ')||'بی‌نام':'ناشناس'};
+const name=(t,id)=>{if(t.person(id))return t.fullName(id);let p=t.data.persons.get(id);if(!p)return 'ناشناس';let s=p.sfx;
+ for(let c=id,n=0;s==null&&n<20;n++){const l=[...t.data.parents.values()].find(x=>x.child===c&&x.role==='father'&&!x.deleted);if(!l)break;c=l.parent;s=t.data.persons.get(c)?.sfx}
+ return [p.first,p.last,s].filter(Boolean).join(' ')||'بی‌نام'};
 const parents=(t,id)=>t.live('parents').filter(l=>l.child===id&&t.person(l.parent)).map(l=>(l.role==='father'?'پدر: ':'مادر: ')+name(t,l.parent)).join('، ');
 function relations(t,id){const r=[];
  for(const l of t.live('parents')){if(l.child===id)r.push((l.role==='father'?'پدر: ':'مادر: ')+name(t,l.parent));if(l.parent===id)r.push('فرزند: '+name(t,l.child))}
@@ -23,7 +25,7 @@ async function purge(t,id){await t.save();
  /* نشان حذف دائم (فقط شناسه) تا ادغام‌های بعدی شخص را برنگرداند */
  t.put('meta',{id:'purged:'+id,value:new Date().toISOString()});await t.save()}
 function bin(m,t,say){PersonStore.init(t,say);const l=PersonStore.deleted();
- m.innerHTML=`<div class="box"><h2>حذف‌شده‌ها</h2>${l.map(x=>`<div class="row" data-id="${x.id}"><span><b>${esc(x.name)}</b><small>حذف در ${x.when}</small></span><button data-k="back">بازیابی</button><button data-k="purge">حذف دائم</button></div>`).join('')||'<p>شخص حذف‌شده‌ای نیست.</p>'}<button data-act="people">بازگشت</button></div>`;
+ m.innerHTML=`<div class="box"><h2>حذف‌شده‌ها</h2>${l.map(x=>`<div class="row" data-id="${x.id}"><span><b>${esc(name(t,x.id))}</b><small>${esc(parents(t,x.id))}</small><small>حذف در ${x.when}</small></span><button data-k="back">بازیابی</button><button data-k="purge">حذف دائم</button></div>`).join('')||'<p>شخص حذف‌شده‌ای نیست.</p>'}<button data-act="people">بازگشت</button></div>`;
  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>steps(m,t,say,b.parentNode.dataset.id,b.dataset.k==='purge'))}
 /* چهار مرحله: انتخاب (۱)، دیدن مشخصات (۲)، تأیید (۳)، گذرواژه (۴) */
 function steps(m,t,say,id,del){const p=t.data.persons.get(id),n=name(t,id),title=del?'حذف دائم':'بازیابی',r=relations(t,id);

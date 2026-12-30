@@ -34,3 +34,4 @@ main.wide{max-width:none;margin:0;padding:0}#pp{display:block;width:100%;border:
 #pw[hidden]{display:none}
 .row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.row span{flex:1}.row small{display:block;color:var(--mute)}.stats button{display:block}
 .pw[hidden]{display:none}
+.row b,.row small{display:block}label:has(>input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px;justify-content:flex-start}label>input[type=checkbox]{order:-1;width:auto;margin:0;flex:none}
