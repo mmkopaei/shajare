@@ -21,7 +21,7 @@ function download(text,tag){const a=document.createElement('a');a.href=URL.creat
 const options=`<label class="chk"><input type="checkbox" id="use" checked> فایل با رمز باشد</label><label class="pw">رمز فایل (دست‌کم ۶ نویسه)<input type="password" id="p1" autocomplete="new-password"></label>
 <label class="chk"><input type="checkbox" id="ph" checked> عکس‌ها همراه باشند</label><label class="chk"><input type="checkbox" id="priv"> تلفن، نشانی، ایمیل، کد ملی و شبکه‌های اجتماعی هم ارسال شوند</label>`;
 function page(m,t,say){
- const $=s=>m.querySelector(s),X=g.Shajare.Exchange,start=t.data.meta.get('start')?.value,people=t.live('persons'),me=t.data.meta.get('root')?.value;
+ const $=s=>m.querySelector(s),X=g.Shajare.Exchange,start=t.data.meta.get('start')?.value,people=t.live('persons').sort((a,b)=>t.fullName(a.id).localeCompare(t.fullName(b.id),'fa')),me=t.data.meta.get('root')?.value;
  const read=()=>{const use=$('#use').checked,pass=$('#p1').value;if(use&&pass.length<6)throw Error('رمز دست‌کم ۶ نویسه باشد');return {pass:use?pass:'',photos:$('#ph').checked,includePrivate:$('#priv').checked}};
  const send=async(opt,tag,note)=>{const {pass,...o}=read();download(await X.makeFile(t,pass,{...o,...opt}),tag);await Auth.log(note);say('فایل ساخته شد؛ پوشه Downloads را ببینید')};
  if(!people.length){
@@ -40,6 +40,7 @@ function page(m,t,say){
   $('#q').oninput=()=>{$('#list').innerHTML='';const q=norm($('#q').value),l=q?people.filter(p=>p.id!==me&&norm(name(p)+t.fullName(p.id)+(p.nick||'')).includes(q)):[];
    $('#found').innerHTML=l.slice(0,30).map(p=>`<div class="row"><span><b>${esc(t.fullName(p.id))}</b><small>${esc(parentsText(t,p.id))}</small></span><button data-id="${p.id}">انتخاب</button></div>`).join('')+(q&&!l.length?'<p>کسی پیدا نشد.</p>':l.length>30?'<p>بقیه را با نوشتن نام کامل‌تر پیدا کنید.</p>':'');
    $('#found').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.id))}}
+ if(!start)Merge.section(m,t,say);
  m.onchange=()=>{const u=$('#use');if(u)$('.pw').hidden=!u.checked}}
 g.Share={page,groups};
 })(window);

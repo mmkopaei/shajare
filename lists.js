@@ -10,7 +10,7 @@ function relations(t,id){const r=[];
  for(const l of t.live('parents')){if(l.child===id)r.push((l.role==='father'?'پدر: ':'مادر: ')+name(t,l.parent));if(l.parent===id)r.push('فرزند: '+name(t,l.child))}
  for(const [s,label] of [['marriages','همسر: '],['siblings','خواهر / برادر: ']])for(const x of t.live(s))if(x.a===id||x.b===id)r.push(label+name(t,x.a===id?x.b:x.a));
  return r}
-function stat(m,t,say,k){const [title,fit]=KINDS[k],root=t.data.meta.get('root')?.value,l=t.live('persons').filter(fit);
+function stat(m,t,say,k){const [title,fit]=KINDS[k],root=t.data.meta.get('root')?.value,l=t.live('persons').filter(fit).sort((a,b)=>name(t,a.id).localeCompare(name(t,b.id),'fa'));
  m.innerHTML=`<div class="box"><h2>${title} (${l.length.toLocaleString('fa-IR')})</h2>${l.map(p=>`<div class="row" data-id="${p.id}"><span><b>${esc(name(t,p.id))}</b><small>${esc(parents(t,p.id))}</small></span><button class="ed">ویرایش</button>${PersonStore.isView&&t.data.meta.get('viewonly')?.value?.includes(p.id)?'<small>قفل</small>':p.id===root?'<small>شخص اصلی</small>':'<button class="rm">حذف</button>'}</div>`).join('')||'<p>کسی در این گروه نیست.</p>'}<button data-act="home">بازگشت</button></div>`;
  m.querySelectorAll('.row').forEach(row=>{const id=row.dataset.id,rm=row.querySelector('.rm');
   row.querySelector('.ed').onclick=()=>{PersonStore.target=id;openPage('people')};
@@ -24,7 +24,7 @@ async function purge(t,id){await t.save();
  for(const s in gone)for(const key of gone[s])t.data[s].delete(key);
  /* نشان حذف دائم (فقط شناسه) تا ادغام‌های بعدی شخص را برنگرداند */
  t.put('meta',{id:'purged:'+id,value:new Date().toISOString()});await t.save()}
-function bin(m,t,say){PersonStore.init(t,say);const l=PersonStore.deleted();
+function bin(m,t,say){PersonStore.init(t,say);const l=PersonStore.deleted().sort((a,b)=>name(t,a.id).localeCompare(name(t,b.id),'fa'));
  m.innerHTML=`<div class="box"><h2>حذف‌شده‌ها</h2>${l.map(x=>`<div class="row" data-id="${x.id}"><span><b>${esc(name(t,x.id))}</b><small>${esc(parents(t,x.id))}</small><small>حذف در ${x.when}</small></span><button data-k="back">بازیابی</button><button data-k="purge">حذف دائم</button></div>`).join('')||'<p>شخص حذف‌شده‌ای نیست.</p>'}<button data-act="people">بازگشت</button></div>`;
  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>steps(m,t,say,b.parentNode.dataset.id,b.dataset.k==='purge'))}
 /* چهار مرحله: انتخاب (۱)، دیدن مشخصات (۲)، تأیید (۳)، گذرواژه (۴) */

@@ -201,7 +201,7 @@ function linkKids(a,b){const A=db[a],other=A.sex==='m'?'mother':'father',list=A.
 function line(id){const out=new Set();for(const dir of [['father','mother'],null]){const st=[id];while(st.length){const x=db[st.pop()];for(const n of dir?dir.map(k=>x[k]).filter(Boolean):x.kids)if(!out.has(n)){out.add(n);st.push(n)}}}return out}
 function chooseSpouse(){const me=cur,p=db[me],bad=new Set([me,...line(me),...sibs(me),...p.sp.map(x=>x.id)]);
  for(const k of ['father','mother'])if(p[k])sibs(p[k]).forEach(x=>bad.add(x));for(const x of sibs(me)){const st=[x];while(st.length)for(const k of db[st.pop()].kids)if(!bad.has(k)){bad.add(k);st.push(k)}}openPick('انتخاب همسر از افراد ثبت‌شده',true);
- const show=()=>{const t=$('q2').value.trim(),found=Object.keys(db).filter(i=>!bad.has(i)&&db[i].sex!==p.sex&&keys(db[i]).includes(norm(t)));
+ const show=()=>{const t=$('q2').value.trim(),found=Object.keys(db).filter(i=>!bad.has(i)&&db[i].sex!==p.sex&&keys(db[i]).includes(norm(t))).sort((a,b)=>full(db[a]).localeCompare(full(db[b]),'fa'));
   $('list').replaceChildren(...found.map(i=>row('button',i,()=>{marry(me,i);save();$('pick').close();draw();linkKids(me,i)})));if(!found.length)$('list').textContent='فرد مناسبی پیدا نشد. ابتدا او را ثبت کنید.'};
  $('q2').oninput=show;show()}
 function reach(id,up){const out=new Set(),st=[id];while(st.length){const x=db[st.pop()];for(const n of up?[x.father,x.mother]:x.kids)if(n&&db[n]&&!out.has(n)){out.add(n);st.push(n)}}return out}
