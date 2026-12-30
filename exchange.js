@@ -36,7 +36,10 @@ async function openFile(text,pass){
 async function importStart(t,text,pass){
  const o=await openFile(text,pass);if(t.data.persons.size)throw Error('این دستگاه خالی نیست');
  for(const s of ALL)for(const r of o.records[s]){t.data[s].set(r.id,r);t.dirty.add(s+'|'+r.id)}
- t.put('meta',{id:'dataset',value:o.info.dataset});t.put('meta',{id:'start',value:o.info.startId});t.put('meta',{id:'root',value:o.info.person});t.put('meta',{id:'viewonly',value:o.info.view});await t.save();return o.info;
+ t.put('meta',{id:'dataset',value:o.info.dataset});t.put('meta',{id:'start',value:o.info.startId});t.put('meta',{id:'root',value:o.info.person});t.put('meta',{id:'viewonly',value:o.info.view});
+ const K={sayyid:'sy',title:'tt',hist:'chg',bplace:'place'},lock={};
+ for(const r of o.records.persons)lock[r.id]=[...Object.keys(r).filter(k=>!['id','rev','by','at','deleted','createdAt'].includes(k)&&r[k]!=null&&r[k]!==''&&!(k==='life'&&r[k]==='u')).map(k=>K[k]||k),...(o.records.photos.some(p=>p.person===r.id&&p.data)?['img']:[])];
+ t.put('meta',{id:'locked',value:lock});await t.save();return o.info;
 }
 const body=r=>{const {rev,by,at,...x}=r;return x};
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);

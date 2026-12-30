@@ -2,18 +2,21 @@
 (function(g){
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const name=p=>[p.first,p.last,p.sfx].filter(Boolean).join(' ');
-/* پیش‌فرض: اجداد مشترک و فرزندانشان و خانواده گیرنده قابل ویرایش؛ خود فرستنده فقط دیدن */
-function defaults(t,me,s){
+/* own: خانواده خود گیرنده (قابل ویرایش)؛ بقیه قفل + پر کردن جای خالی */
+function groups(t,me,s){
  const L=t.live('parents'),up=i=>L.filter(l=>l.child===i).map(l=>l.parent),down=i=>L.filter(l=>l.parent===i).map(l=>l.child);
  const sp=i=>t.live('marriages').filter(m=>m.a===i||m.b===i).map(m=>m.a===i?m.b:m.a);
+ const sib=i=>[...t.live('siblings').filter(r=>r.a===i||r.b===i).map(r=>r.a===i?r.b:r.a),...up(i).flatMap(down).filter(x=>x!==i)];
  const walk=(i,f,out=new Set())=>{for(const x of f(i))if(!out.has(x)){out.add(x);walk(x,f,out)}return out};
- const mine=walk(me,up),his=walk(s,up),edit=new Set([s,...his,...walk(s,down),...up(s).flatMap(down)]);
- for(const a of his)if(mine.has(a))for(const x of [a,...sp(a),...down(a)])edit.add(x);
- for(const x of [s,...walk(s,down)])for(const y of sp(x))edit.add(y);
- /* خواهر و برادرِ ثبت‌شده بدون والد هم حساب می‌شود (دایی، خاله، عمو، عمه) */
- const sib=i=>t.live('siblings').filter(r=>r.a===i||r.b===i).map(r=>r.a===i?r.b:r.a);
- for(const x of [s,...up(s)].flatMap(sib))edit.add(x);
- edit.delete(me);return i=>i===me?'view':edit.has(i)?'edit':'no'}
+ const family=i=>[i,...walk(i,down)].flatMap(x=>[x,...sp(x)]);
+ const own=new Set([...family(s),...up(s)]);own.delete(me);
+ const keep=new Set([...own,me,...walk(s,up)]);
+ const mine=family(me).filter(x=>!keep.has(x));
+ const dad=L.find(l=>l.child===me&&l.role==='father')?.parent,mum=L.find(l=>l.child===me&&l.role==='mother')?.parent;
+ const pat=dad?[dad,...walk(dad,up)].flatMap(x=>[x,...sp(x)]).concat(sib(dad).flatMap(family)).filter(x=>!keep.has(x)&&x!==mum):[];
+ return {own,mine:new Set(mine),pat:new Set(pat)}}
+const parentsText=(t,i)=>t.live('parents').filter(l=>l.child===i&&t.person(l.parent)).map(l=>(l.role==='father'?'پدر: ':'مادر: ')+name(t.person(l.parent))).join('، ')||'والدین ثبت نشده';
+const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/[\s\u200c]/g,'');
 function download(text,tag){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=`shajare-${tag}-${Date.now()%1000000}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 const options=`<label class="chk"><input type="checkbox" id="use" checked> فایل با رمز باشد</label><label class="pw">رمز فایل (دست‌کم ۶ نویسه)<input type="password" id="p1" autocomplete="new-password"></label>
 <label class="chk"><input type="checkbox" id="ph" checked> عکس‌ها همراه باشند</label><label class="chk"><input type="checkbox" id="priv"> تلفن، نشانی، ایمیل، کد ملی و شبکه‌های اجتماعی هم ارسال شوند</label>`;
@@ -28,11 +31,15 @@ function page(m,t,say){
   m.innerHTML=`<div class="box"><h2>ساخت فایل برگشتی</h2><p>پس از تکمیل اطلاعات، این فایل را برای فرستنده بفرستید.</p>${options}<button id="back">ساخت فایل برگشتی</button></div>`;
   $('#back').onclick=()=>send({startId:start},'return','ساخت فایل برگشتی').catch(x=>say(x.message,true))}
  else{
-  m.innerHTML=`<div class="box"><h2>ساخت فایل شروع</h2><label>گیرنده فایل (نقطه شروع)<select id="who"><option value="">انتخاب کنید</option>${people.filter(p=>p.id!==me).map(p=>`<option value="${p.id}">${esc(name(p))}</option>`).join('')}</select></label><div id="list"></div></div>`;
-  $('#who').onchange=()=>{const s=$('#who').value;if(!s)return $('#list').innerHTML='';const d=defaults(t,me,s);
-   $('#list').innerHTML=`<p>برای هر نفر مشخص کنید:</p>${people.map(p=>`<div class="row"><span>${esc(name(p))}</span><select data-id="${p.id}" ${p.id===s?'disabled':''}>${[['edit','قابل ویرایش'],['view','فقط دیدن'],['no','ارسال نشود']].map(([v,l])=>`<option value="${v}" ${d(p.id)===v?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}${options}<p>هر چه در فایل باشد به دست گیرنده می‌رسد.</p><button id="make">ساخت فایل شروع</button>`;
-   $('#make').onclick=()=>{const sel=[...m.querySelectorAll('select[data-id]')],pick=v=>sel.filter(x=>x.value===v).map(x=>x.dataset.id);
-    send({ids:[...pick('edit'),...pick('view')],view:pick('view'),person:s},'start','ساخت فایل شروع').catch(x=>say(x.message,true))}}}
+  m.innerHTML=`<div class="box"><h2>ساخت فایل شروع</h2><label>جستجوی گیرنده فایل (نقطه شروع)<input id="q" autocomplete="off" placeholder="نام یا نام خانوادگی"></label><div id="found"></div><div id="list"></div></div>`;
+  const choose=s=>{const G=groups(t,me,s),n=k=>G[k].size.toLocaleString('fa-IR');$('#found').innerHTML='';$('#q').value=name(t.person(s));
+   $('#list').innerHTML=`<p><b>${esc(name(t.person(s)))}</b> ـ ${esc(parentsText(t,s))}</p><p>همه اطلاعات ارسال می‌شود. خانواده خود گیرنده قابل ویرایش است؛ در بقیه فقط جای خالی پر می‌شود و یادداشت اصلاح می‌گذارد.</p>
+   <label class="chk"><input type="checkbox" id="x1"> همسر و فرزندان من ارسال نشوند (${n('mine')} نفر)</label><label class="chk"><input type="checkbox" id="x2"> خانواده پدری من ارسال نشود (${n('pat')} نفر)</label>${options}<button id="make">ساخت فایل شروع</button>`;
+   $('#make').onclick=()=>{const ids=t.live('persons').map(p=>p.id).filter(i=>!($('#x1').checked&&G.mine.has(i))&&!($('#x2').checked&&G.pat.has(i)));
+    send({ids,view:ids.filter(i=>!G.own.has(i)),person:s},'start','ساخت فایل شروع').catch(x=>say(x.message,true))}};
+  $('#q').oninput=()=>{$('#list').innerHTML='';const q=norm($('#q').value),l=q?people.filter(p=>p.id!==me&&norm(name(p)+(p.nick||'')).includes(q)):[];
+   $('#found').innerHTML=l.slice(0,30).map(p=>`<div class="row"><span><b>${esc(name(p))}</b><small>${esc(parentsText(t,p.id))}</small></span><button data-id="${p.id}">انتخاب</button></div>`).join('')+(q&&!l.length?'<p>کسی پیدا نشد.</p>':l.length>30?'<p>بقیه را با نوشتن نام کامل‌تر پیدا کنید.</p>':'');
+   $('#found').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.id))}}
  m.onchange=()=>{const u=$('#use');if(u)$('.pw').hidden=!u.checked}}
-g.Share={page,defaults};
+g.Share={page,groups};
 })(window);

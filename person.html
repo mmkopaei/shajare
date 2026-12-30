@@ -158,7 +158,7 @@ function unlink(box,i){const side=box==='pat'?'father':box==='mat'?'mother':'',m
   $('pick').close();save();draw()}}
 function draw(){const p=db[cur],me=cur;document.documentElement.style.setProperty('--ring',LIFE[p.life][0]);
  $('name').textContent=full(p)+(p.nick?' ('+p.nick+')':'')+' — '+LIFE[p.life][1];
- if(p.chg?.length){const h=el('button','🔁',()=>{const o=$('old');if(o){o.remove();return}const b=el('div');b.id='old';for(const c of p.chg)b.append(el('div','قبلاً: '+((c.first||p.first)+' '+(c.last||p.last||'')).trim()+(c.date?' — تاریخ تعویض: '+c.date:'')));$('name').after(b)});h.title='نام قبلی';$('name').append(' ',h)}$('old')?.remove();$('rm').hidden=$('mk').hidden=me==='1';if(parent.PersonStore.isView(me)){$('rm').hidden=true;$('msg').textContent='این شخص «فقط دیدن» است؛ با دکمه مشخصات یادداشت اصلاح بگذارید.'}
+ if(p.chg?.length){const h=el('button','🔁',()=>{const o=$('old');if(o){o.remove();return}const b=el('div');b.id='old';for(const c of p.chg)b.append(el('div','قبلاً: '+((c.first||p.first)+' '+(c.last||p.last||'')).trim()+(c.date?' — تاریخ تعویض: '+c.date:'')));$('name').after(b)});h.title='نام قبلی';$('name').append(' ',h)}$('old')?.remove();$('rm').hidden=$('mk').hidden=me==='1';if(parent.PersonStore.isView(me)){$('rm').hidden=true;$('msg').textContent='اطلاعات ثبت‌شده این شخص قفل است؛ جای خالی را پر کنید یا یادداشت اصلاح بگذارید.'}
  $('ph').style.backgroundImage=p.img?`url(${p.img})`:'';$('pt').textContent=p.img?'':'انتخاب عکس';
  for(const [box,key,title,roles] of [['pat','father','عمو و عمه',[['عمو','m'],['عمه','f']]],['mat','mother','دایی و خاله',[['دایی','m'],['خاله','f']]]]){const par=p[key];
   zone(box,title,roles.map(([r,x])=>[r,()=>par?addSib(par,r,x):$('msg').textContent='ابتدا '+(key==='father'?'پدر':'مادر')+' را ثبت کنید.']),
@@ -174,16 +174,21 @@ function draw(){const p=db[cur],me=cur;document.documentElement.style.setPropert
  $('card2').replaceChildren(el('button','✕ بستن',()=>$('card2').hidden=true),...rows.filter(x=>x[1]).map(([k,v])=>{const d=el('div');d.append(el('b',k+': '),v);return d}));
  $('card2').hidden=$('card2').dataset.id!==me||$('card2').hidden;$('card2').dataset.id=me;$('more2').onclick=()=>$('card2').hidden=!$('card2').hidden;
  $('det').replaceChildren(...[['تولد',p.born],['محل تولد',p.place],['فوت / شهادت',dead(p)?p.died:''],['محل سکونت',p.city],['شغل',p.job],...(dead(p)?[['محل فوت',p.dplace],['آرامگاه',p.grave],['قطعه',p.plot],['ردیف',p.grow],['شماره',p.gnum]]:[]),['توضیحات',p.note]].filter(x=>x[1]).map(x=>el('span',x[0]+': '+x[1])))}
-function noteBox(){const S=parent.PersonStore;openPick('یادداشت اصلاح (این شخص «فقط دیدن» است)',false);
- const a=el('textarea');a.rows=5;a.value=S.note(cur);$('list').replaceChildren(el('p','اگر اطلاعاتی نادرست یا ناقص است، اینجا بنویسید.'),a);
- $('pok').onclick=()=>{S.setNote(cur,a.value.trim());$('pick').close()}}
-document.addEventListener('click',e=>{if(parent.PersonStore.isView(cur)&&e.target.closest('#ph')){e.stopPropagation();e.preventDefault()}},true);
-$('info').onclick=()=>{if(parent.PersonStore.isView(cur))return noteBox();const p=db[cur];form('مشخصات '+full(p),p,{sibsOf:cur},({rel,co,...v})=>{for(const s of $('sibs').querySelectorAll('select'))if(s.value!==s.dataset.was)setRel(cur,s.dataset.id,s.value);const was=!!p.sy;Object.assign(p,v);tidy(cur);if(was!==p.sy)for(const i of patri(cur))db[i].sy=p.sy;if(dead(p))for(const s of p.sp)if(s.st==='c'){s.st='w';const r=db[s.id].sp.find(x=>x.id===cur);if(r)r.st='w'}})};
+function lockForm(){const S=parent.PersonStore,view=S.isView(cur),keys=view?[...S.locks(cur),'ft','mt']:[],f=$('form');
+ $('fix')?.remove();f.querySelectorAll('[data-lock]').forEach(e=>{e.disabled=false;delete e.dataset.lock});
+ if(!view)return;const off=e=>{e.disabled=true;e.dataset.lock=1};
+ for(const k of keys){const n=f.elements[k];if(n&&!(k==='ft'&&!db[cur].father)&&!(k==='mt'&&!db[cur].mother)){off(n);if(n.parentElement)n.parentElement.querySelectorAll('.dp select').forEach(off)}}
+ $('sibs').querySelectorAll('select').forEach(off);
+ const l=el('label','یادداشت اصلاح (برای اطلاعات قفل‌شده)'),a=el('textarea');l.id='fix';a.rows=3;a.value=S.note(cur);l.append(a);$('sibs').before(l)}
+document.addEventListener('click',e=>{if(parent.PersonStore.locks(cur).includes('img')&&e.target.closest('#ph')){e.stopPropagation();e.preventDefault()}},true);
+$('info').onclick=()=>{const p=db[cur],S=parent.PersonStore,old={...p};form('مشخصات '+full(p),p,{sibsOf:cur},({rel,co,...v})=>{const fix=$('fix')?.querySelector('textarea');if(fix)S.setNote(cur,fix.value.trim());for(const s of $('sibs').querySelectorAll('select'))if(s.value!==s.dataset.was)setRel(cur,s.dataset.id,s.value);const was=!!p.sy;Object.assign(p,v);if(S.isView(cur))for(const k of S.locks(cur))if(k in old)p[k]=old[k];tidy(cur);if(was!==p.sy)for(const i of patri(cur))db[i].sy=p.sy;if(dead(p))for(const s of p.sp)if(s.st==='c'){s.st='w';const r=db[s.id].sp.find(x=>x.id===cur);if(r)r.st='w'}});lockForm()}
 $('rm').onclick=()=>remove(cur);$('no').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>e.preventDefault();$('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('ok').click()}};
 $('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
 $('mk').onclick=()=>{parent.PersonStore.setRoot(db,cur);location.reload()};
 $('bin').onclick=()=>parent.openPage('bin');
+$('new').onclick=()=>add('شخص جدید','m',{},id=>{hist.push(cur);cur=id});
+$('all').onclick=()=>listPick('همه اشخاص',i=>true,i=>{hist.push(cur);cur=i;draw()});
 $('back').onclick=()=>{if(hist.length){cur=hist.pop();draw()}};$('home').onclick=()=>{hist.push(cur);cur='1';draw()};
 function parentsText(i){const p=db[i],n=['father','mother'].filter(k=>p[k]).map(k=>full(db[p[k]]));return n.length?' — فرزند '+n.join(' و '):''}
 function openPick(title,search){$('pok').disabled=false;$('pt2').textContent=title;$('list').replaceChildren();$('q2').hidden=!search;$('pok').hidden=search;$('q2').value='';$('pno').onclick=()=>$('pick').close();$('pick').showModal()}
