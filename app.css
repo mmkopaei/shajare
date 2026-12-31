@@ -36,3 +36,4 @@ main.wide{max-width:none;margin:0;padding:0}#pp{display:block;width:100%;border:
 .pw[hidden]{display:none}
 .row b,.row small{display:block}label:has(>input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px;justify-content:flex-start}label>input[type=checkbox]{order:-1;width:auto;margin:0;flex:none}
 .chk span small{display:block}
+.lhead{position:sticky;z-index:1;background:var(--card);padding:6px 0}.lhead>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.lhead h2{margin:0}.find{width:100%;margin-top:6px}

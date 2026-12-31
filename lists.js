@@ -1,6 +1,7 @@
 /* شجره‌نامه من ـ ۰.۷.۰: فهرست کارت‌های آمار و مدیریت حذف‌شده‌ها */
 (function(g){
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065F\u0640\u200c\s]/g,'');
 const KINDS={all:['کل افراد',()=>true],a:['زنده',p=>p.life==='a'],d:['درگذشته',p=>p.life==='d'],s:['شهید',p=>p.life==='s'],u:['نامشخص',p=>p.life==='u'],m:['مرد',p=>p.sex==='m'],f:['زن',p=>p.sex==='f']};
 const name=(t,id)=>{if(t.person(id))return t.fullName(id);let p=t.data.persons.get(id);if(!p)return 'ناشناس';let s=p.sfx;
  for(let c=id,n=0;s==null&&n<20;n++){const l=[...t.data.parents.values()].find(x=>x.child===c&&x.role==='father'&&!x.deleted);if(!l)break;c=l.parent;s=t.data.persons.get(c)?.sfx}
@@ -11,11 +12,16 @@ function relations(t,id){const r=[];
  for(const [s,label] of [['marriages','همسر: '],['siblings','خواهر / برادر: ']])for(const x of t.live(s))if(x.a===id||x.b===id)r.push(label+name(t,x.a===id?x.b:x.a));
  return r}
 function stat(m,t,say,k){const [title,fit]=KINDS[k],root=t.data.meta.get('root')?.value,l=t.live('persons').filter(fit).sort((a,b)=>name(t,a.id).localeCompare(name(t,b.id),'fa'));
- m.innerHTML=`<div class="box"><h2>${title} (${l.length.toLocaleString('fa-IR')})</h2>${l.map(p=>`<div class="row" data-id="${p.id}"><span><b>${esc(name(t,p.id))}</b><small>${esc(parents(t,p.id))}</small></span><button class="ed">ویرایش</button>${PersonStore.isView&&t.data.meta.get('viewonly')?.value?.includes(p.id)?'<small>قفل</small>':p.id===root?'<small>شخص اصلی</small>':'<button class="rm">حذف</button>'}</div>`).join('')||'<p>کسی در این گروه نیست.</p>'}<button data-act="home">بازگشت</button></div>`;
+ m.innerHTML=`<div class="box"><div class="lhead"><div><h2>${title} (${l.length.toLocaleString('fa-IR')})</h2><button data-act="home">بازگشت</button></div><input type="search" class="find" placeholder="جستجوی نام…" aria-label="جستجوی نام" autocomplete="off"></div>${l.map(p=>`<div class="row" data-id="${p.id}"><span><b>${esc(name(t,p.id))}</b><small>${esc(parents(t,p.id))}</small></span><button class="ed">ویرایش</button>${PersonStore.isView&&t.data.meta.get('viewonly')?.value?.includes(p.id)?'<small>قفل</small>':p.id===root?'<small>شخص اصلی</small>':'<button class="rm">حذف</button>'}</div>`).join('')||'<p>کسی در این گروه نیست.</p>'}<p class="none" hidden>کسی با این نام پیدا نشد.</p></div>`;
+ m.querySelector('.lhead').style.top=document.querySelector('#head').offsetHeight+'px';
+ const find=m.querySelector('.find'),filter=()=>{const q=norm(find.value);let n=0;m.querySelectorAll('.row').forEach(row=>{const p=t.data.persons.get(row.dataset.id);
+   const text=[name(t,p.id),p.nick,...(p.hist||[]).map(c=>(c.first||'')+' '+(c.last||''))].join('|');row.hidden=!norm(text).includes(q);if(!row.hidden)n++});
+  m.querySelector('.none').hidden=n>0||!l.length};
+ find.oninput=filter;
  m.querySelectorAll('.row').forEach(row=>{const id=row.dataset.id,rm=row.querySelector('.rm');
   row.querySelector('.ed').onclick=()=>{PersonStore.target=id;openPage('people')};
   if(rm)rm.onclick=async()=>{if(!rm.dataset.sure){rm.dataset.sure=1;rm.textContent='برای حذف دوباره بزنید';return}
-   rm.disabled=true;const n=name(t,id);t.remove(id);await t.save();await Auth.log('حذف شخص',n);stat(m,t,say,k);say('به حذف‌شده‌ها رفت')}})}
+   rm.disabled=true;const n=name(t,id);t.remove(id);await t.save();await Auth.log('حذف شخص',n);const q=find.value;stat(m,t,say,k);const again=m.querySelector('.find');again.value=q;again.oninput();say('به حذف‌شده‌ها رفت')}})}
 async function purge(t,id){await t.save();
  const gone={persons:[id],photos:[id]};
  for(const s of ['parents','marriages','siblings'])gone[s]=[...t.data[s].values()].filter(x=>[x.child,x.parent,x.a,x.b].includes(id)).map(x=>x.id);

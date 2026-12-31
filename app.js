@@ -1,5 +1,5 @@
 (async()=>{
-const $=s=>document.querySelector(s), VER='۰.۱۰.۱', A=Auth;
+const $=s=>document.querySelector(s), VER='۰.۱۰.۲', A=Auth;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S, state='gate', last=Date.now(), timer, install;
 function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,5000)}
@@ -63,7 +63,7 @@ document.addEventListener('click',e=>{const d=e.target.closest('#nav details');d
  const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;if(d)d.open=false;ACT[a]?ACT[a]():page(a)});
 $('#theme').onclick=()=>set({theme:S.theme==='dark'?'light':'dark'});
 /* حرکت با Enter: تا آخرین فیلد به فیلد بعد، سپس ثبت */
-addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const all=[...e.target.form.querySelectorAll('input')],n=all[all.indexOf(e.target)+1];if(n){e.preventDefault();n.focus()}});
+addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT'||!e.target.form)return;const all=[...e.target.form.querySelectorAll('input')],n=all[all.indexOf(e.target)+1];if(n){e.preventDefault();n.focus()}});
 /* قفل خودکار؛ پس از خواب رایانه هم اعمال می‌شود */
 const idle=()=>{if(state==='app'&&Date.now()-last>S.lock*60000)lock()};
 ['pointerdown','keydown','pointermove','wheel'].forEach(n=>addEventListener(n,()=>{idle();last=Date.now()},{passive:true,capture:true}));

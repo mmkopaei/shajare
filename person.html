@@ -133,8 +133,12 @@ function setRel(me,i,rel){const p=db[me],o=db[i];
 function histRow(h){const d=document.createElement('div');d.className='add';for(const [k,t] of [['first','نام قبلی'],['last','نام خانوادگی قبلی'],['date','تاریخ تعویض']]){const i=el('input');i.placeholder=t;i.value=h[k]||'';i.style.width='30%';d.append(i)}$('hs').append(d);datePick(d.children[2]);d.append(el('button','✕',()=>d.remove()));d.lastChild.type='button'}
 function add(role,sex,opt,link){const box={'پدر':'parents','مادر':'parents','برادر':'sib','خواهر':'sib','عمو':'pat','عمه':'pat','دایی':'mat','خاله':'mat','فرزند':'kids'}[role];
  opt={...opt,dup:role==='شخص جدید'?()=>$('all').click():()=>box?choose(box):chooseSpouse()};form('ثبت '+role,{sex,life:'a',rel:'f'},opt,({rel,co,...v})=>{const id=String(Date.now());db[id]={...v,sp:[],kids:[],sib:[],rel:{}};link(id,db[id],rel,co);tidy(id)})}
-function setParent(me,key,id){const p=db[me],half=key==='father'?'m':'p';for(const s of [me,...sibs(me).filter(x=>relOf(me,x)!==half)])if(!db[s][key]){db[s][key]=id;join(db[id].kids,s)}
- const o=p[key==='father'?'mother':'father'];if(o)marry(id,o)}
+function setParent(me,key,id){const p=db[me],half=key==='father'?'m':'p';const others=sibs(me).filter(x=>!db[x][key]&&relOf(me,x)!==half);if(!db[me][key]){db[me][key]=id;join(db[id].kids,me)}
+ const o=p[key==='father'?'mother':'father'];if(o)marry(id,o);if(others.length)setTimeout(()=>linkSibsToParent(me,key,id,others))}
+function linkSibsToParent(me,key,id,list){openPick('کدام خواهر و برادرها هم فرزند «'+full(db[id])+'» هستند؟',false);
+ const boxes=list.map(k=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=true;l.append(c,el('span',full(db[k])));$('list').append(l);return [k,c]});
+ $('list').append(el('small','تیک هر کس را بردارید، ناتنی ثبت می‌شود.'));
+ $('pok').onclick=()=>{for(const [k,c] of boxes){if(c.checked){db[k][key]=id;join(db[id].kids,k);const x=db[k];if(x.father&&x.mother)marry(x.father,x.mother)}else{join(db[me].sib,k);join(db[k].sib,me);db[me].rel[k]=db[k].rel[me]=key==='father'?'m':'p'}}save();$('pick').close();draw()}}
 function addParent(key,role){const me=cur,p=db[me];add(role,key==='father'?'m':'f',{sfx:()=>'',sy:()=>key==='father'&&p.sy,last:()=>key==='father'?p.last:''},id=>setParent(me,key,id))}
 function addSib(base,role,sex){const b=db[base];add(role,sex,{rel:1,sfx:f=>f.rel.value==='m'?'':sfxOf(b),sy:f=>f.rel.value!=='m'&&b.sy,last:f=>f.rel.value==='m'?'':b.last},(id,n,rel)=>{
  const group=rel==='f'?[base,...sibs(base).filter(x=>relOf(base,x)==='f')]:[base];
