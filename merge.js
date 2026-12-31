@@ -63,23 +63,27 @@ function section(m,t,say){
   const field=(x,i)=>tick('data-f',i,x.fill,`<b>${esc(nm(x.id))}</b> ـ ${x.k==='img'?'عکس':L[x.k]}<small>${x.fill?'جای خالی: ':'شما: '+esc(x.mine)+' ← او: '}${esc(x.their||'(خالی)')}</small>`);
   const all=P.fields.map((x,i)=>[x,field(x,i)]);
   const html=sec('افراد تازه',P.news.map((x,i)=>tick('data-n',i,true,`<b>${esc(recName.get(x.r.id))}</b><small>${esc(theirs(x.r.id))}</small>`)))
-   +sec('احتمالاً تکراری',P.dups.map((x,i)=>`<div class="row"><span><b>${esc(recName.get(x.r.id))}</b><small>${esc(theirs(x.r.id))}</small></span><select data-d="${i}"><option value="">انتخاب کنید</option>${x.twin.map(id=>`<option value="${esc(id)}">همان ${esc(nm(id))} است ـ ${esc(mineP(id))}</option>`).join('')}<option value="new">شخص دیگری است</option><option value="skip">وارد نشود</option></select></div>`))
+   +sec('احتمالاً تکراری',P.dups.map((x,i)=>`<div class="row"><span><b>${esc(recName.get(x.r.id))}</b><small>${esc(theirs(x.r.id))}</small></span><select data-d="${i}"><option value="">انتخاب کنید</option>${x.twin.map(id=>`<option value="${esc(id)}">همان ${esc(nm(id))} است${mineP(id)?' ـ '+esc(mineP(id)):''}</option>`).join('')}<option value="new">شخص دیگری است</option><option value="skip">وارد نشود</option></select></div><div data-diff="${i}"></div>`))
    +sec('جای خالی پرشده',all.filter(a=>a[0].fill).map(a=>a[1]))+sec('تعارض (بدون تیک: مقدار شما می‌ماند)',all.filter(a=>!a[0].fill).map(a=>a[1]))
    +sec('رابطه‌ها',LK.map((l,i)=>tick('data-l',i,l.kind==='add',`${TXT[l.kind]}<small>${what(l)}</small>`)))
    +sec('حذف‌های پیشنهادی',P.dels.map((id,i)=>tick('data-x',i,false,`<b>${esc(nm(id))}</b><small>${esc(mineP(id))}</small>`)))
    +sec('یادداشت‌های اصلاح',P.notes.map(n=>`<p><b>${esc(nm(n.id))}</b>: ${esc(n.text)}</p>`));
   $('#res').innerHTML=(html||'<p>تغییر تازه‌ای در این فایل نیست.</p>')+(P.purged?`<p>${fa(P.purged)} شخصِ حذف دائم شده نادیده گرفته شد.</p>`:'')+(html?'<p>پیش از اعمال، یک فایل پشتیبان دانلود می‌شود.</p><button id="apply">اعمال</button>':'');
+  /* با انتخاب «همان شخص»، اختلاف‌ها همین‌جا دیده می‌شوند */
+  box.querySelectorAll('[data-d]').forEach(s=>s.onchange=()=>{const i=s.dataset.d,out=box.querySelector(`[data-diff="${i}"]`);
+   const list=s.value&&s.value!=='new'&&s.value!=='skip'?P.diff(s.value,P.dups[i].r):[];s.diffs=list;
+   out.innerHTML=list.map((x,j)=>tick('data-dd',j,x.fill,`${L[x.k]}<small>${x.fill?'جای خالی: ':'تعارض ـ شما: '+esc(x.mine)+' ← او: '}${esc(x.their||'(خالی)')}</small>`)).join('')});
   if($('#apply'))$('#apply').onclick=()=>apply(P,LK,pass).catch(x=>say(x.message,true))}
  async function apply(P,LK,pass){
   const on=a=>[...box.querySelectorAll(`[${a}]:checked`)].map(e=>+e.getAttribute(a));
   const picks=[...box.querySelectorAll('[data-d]')];if(picks.some(s=>!s.value))throw Error('برای هر مورد تکراری یک گزینه انتخاب کنید');
-  const fields=on('data-f').map(i=>P.fields[i]),links1=on('data-l').map(i=>LK[i]),dels=on('data-x').map(i=>P.dels[i]),news=on('data-n').map(i=>P.news[i].r),same=[];
+  const fields=on('data-f').map(i=>P.fields[i]).concat(picks.flatMap(s=>[...box.querySelectorAll(`[data-diff="${s.dataset.d}"] [data-dd]:checked`)].map(e=>s.diffs[+e.dataset.dd]))),links1=on('data-l').map(i=>LK[i]),dels=on('data-x').map(i=>P.dels[i]),news=on('data-n').map(i=>P.news[i].r),same=[];
   $('#apply').disabled=true;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await Backup.make(t,pass)]));a.download=`shajare-before-merge-${Date.now()}.json`;a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await Backup.make(t,pass)]));a.download=Backup.fileName('before-merge');a.click();
   picks.forEach(s=>{const r=P.dups[+s.dataset.d].r;if(s.value==='new')news.push(r);else if(s.value!=='skip'){P.map.set(r.id,s.value);same.push([r,s.value])}});
   const photo=(id,data)=>t.put('photos',{id,person:id,data,deleted:null});
   for(const r of news){const {rev,by,at,...x}=r;t.put('persons',x);const f=P.records.photos.find(f=>f.person===r.id&&!f.deleted&&String(f.data).startsWith('data:image/'));if(f)photo(r.id,f.data)}
-  for(const [r,id] of same){t.put('meta',{id:'map:'+r.id,value:id});fields.push(...P.diff(id,r).filter(x=>x.fill));const f=P.records.photos.find(f=>f.person===r.id&&!f.deleted&&String(f.data).startsWith('data:image/')),m=t.data.photos.get(id);if(f&&(!m||m.deleted))photo(id,f.data)}
+  for(const [r,id] of same){t.put('meta',{id:'map:'+r.id,value:id});const f=P.records.photos.find(f=>f.person===r.id&&!f.deleted&&String(f.data).startsWith('data:image/')),m=t.data.photos.get(id);if(f&&(!m||m.deleted))photo(id,f.data)}
   for(const x of fields)x.k==='img'?photo(x.id,x.value):t.put('persons',{id:x.id,[x.k]:x.value});
   const known=new Set(t.live('persons').map(p=>p.id));
   const fresh=links(t,P,known).filter(l=>l.kind==='add'&&l.ends.some(i=>news.some(r=>r.id===i)||same.some(s=>s[1]===i)));

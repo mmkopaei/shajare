@@ -28,8 +28,11 @@ function replace(t,records){return new Promise((ok,no)=>{const x=t.db.transactio
  try{for(const s of STORES){const st=x.objectStore(s);st.clear();
   for(const r of records[s])st.put(r);
   if(s==='meta')for(const r of t.data.meta.values())if(/^(install:|lastBackup)/.test(r.id))st.put(r)}}catch(e){x.abort()}})}
+/* همان نام قبلی با تاریخ شمسی و ساعت و دقیقه */
+function fileName(tag){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+ return `shajare-${tag}-${p.year}-${p.month}-${p.day}-${p.hour}-${p.minute}.json`}
 function download(text,tag){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
- a.download=`shajare-${tag}-${new Date().toLocaleDateString('en-CA')}-${Date.now()%100000}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+ a.download=fileName(tag);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 const last=t=>{const v=t.data.meta.get('lastBackup')?.value;return v?new Date(v).toLocaleDateString('fa-IR'):''};
 function dashboard(t){const l=t.live('persons'),n=f=>fa(l.filter(f).length),v=t.data.meta.get('lastBackup')?.value;
  const rows=[['کل افراد',()=>true],['زنده',p=>p.life==='a'],['درگذشته',p=>p.life==='d'],['شهید',p=>p.life==='s'],['نامشخص',p=>p.life==='u'],['مرد',p=>p.sex==='m'],['زن',p=>p.sex==='f']];
@@ -57,5 +60,5 @@ function page(m,t,say){
    $('#go').onclick=async()=>{$('#go').disabled=true;try{if(t.data.persons.size)download(await make(t,pass),'before-restore');await replace(t,o.records);await Auth.log('بازیابی پشتیبان');say('بازیابی شد؛ برنامه دوباره باز می‌شود');setTimeout(()=>location.reload(),2500)}catch(x){say(x.message,true)}};
   }catch(x){say(x.message,true)}};
 }
-g.Backup={page,dashboard,make,open};
+g.Backup={fileName,page,dashboard,make,open};
 })(window);

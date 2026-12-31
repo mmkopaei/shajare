@@ -41,6 +41,6 @@ function page(m,t,say){
    $('#found').innerHTML=l.slice(0,30).map(p=>`<div class="row"><span><b>${esc(t.fullName(p.id))}</b><small>${esc(parentsText(t,p.id))}</small></span><button data-id="${p.id}">انتخاب</button></div>`).join('')+(q&&!l.length?'<p>کسی پیدا نشد.</p>':l.length>30?'<p>بقیه را با نوشتن نام کامل‌تر پیدا کنید.</p>':'');
    $('#found').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.id))}}
  if(!start)Merge.section(m,t,say);
- m.onchange=()=>{const u=$('#use');if(u)$('.pw').hidden=!u.checked}}
+ m.onchange=()=>{const u=$('#use');const w=$('.pw');if(u&&w)w.hidden=!u.checked}}
 g.Share={page,groups};
 })(window);
