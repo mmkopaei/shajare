@@ -25,7 +25,7 @@ function page(m,t,say){
  const read=()=>{const use=$('#use').checked,pass=$('#p1').value;if(use&&pass.length<6)throw Error('رمز دست‌کم ۶ نویسه باشد');return {pass:use?pass:'',photos:$('#ph').checked,includePrivate:$('#priv').checked}};
  const send=async(opt,tag,note)=>{const {pass,...o}=read();download(await X.makeFile(t,pass,{...o,...opt}),tag);await Auth.log(note);say('فایل ساخته شد؛ پوشه Downloads را ببینید')};
  if(!people.length){
-  m.innerHTML=`<div class="box"><h2>دریافت فایل شروع</h2><label>فایل<input type="file" id="f" accept=".json"></label><label>رمز فایل (اگر دارد)<input type="password" id="p3"></label><button id="go">باز کردن</button></div>`;
+  m.innerHTML=`<div class="box"><h2>دریافت فایل شروع</h2><label>فایل<input type="file" id="f"></label><label>رمز فایل (اگر دارد)<input type="password" id="p3"></label><button id="go">باز کردن</button></div>`;
   $('#go').onclick=async()=>{try{const f=$('#f').files[0];if(!f)throw Error('فایل را انتخاب کنید');await X.importStart(t,await f.text(),$('#p3').value);await Auth.log('دریافت فایل شروع');say('فایل باز شد؛ از منوی «اشخاص» ادامه دهید');openPage('home')}catch(x){say(x.message,true)}};return}
  if(start){
   m.innerHTML=`<div class="box"><h2>ساخت فایل برگشتی</h2><p>پس از تکمیل اطلاعات، این فایل را برای فرستنده بفرستید.</p>${options}<button id="back">ساخت فایل برگشتی</button></div>`;

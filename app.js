@@ -1,5 +1,5 @@
 (async()=>{
-const $=s=>document.querySelector(s), VER='۰.۱۲.۰', A=Auth;
+const $=s=>document.querySelector(s), VER='۰.۱۳.۰', A=Auth;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S, state='gate', last=Date.now(), timer, install;
 function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,5000)}
@@ -25,8 +25,8 @@ function view(s){state=s;const open=s==='app';$('#head').hidden=$('#main').hidde
 function showCode(code,then){view('code');$('#gate').innerHTML=`<div class="box"><h2>کد بازیابی</h2><p>این کد فقط همین یک بار نمایش داده می‌شود. آن را روی کاغذ بنویسید و جای امن نگه دارید. کدهای قبلی باطل شده‌اند.</p><p class="code">${code}</p><button id="ok">نوشتم، ادامه</button></div>`;$('#ok').onclick=then}
 const exit=link('quit','خروج از برنامه');
 async function gate(){const u=await A.user(),g=$('#gate');
- if(!u){view('setup');form(g,'ساخت حساب مدیر',[['name','نام کاربری','text'],...NEW],'ساخت حساب',async v=>showCode(await A.create(v.name,v.pass),enter),exit)}
- else{view('login');form(g,'ورود',[['name','نام کاربری','text'],['pass','گذرواژه']],'ورود',async v=>{await A.login(v.name,v.pass);enter()},link('forgot','گذرواژه را فراموش کرده‌ام')+' '+exit)}
+ if(!u){view('setup');form(g,'ساخت حساب مدیر',[['name','نام کاربری','text'],...NEW],'ساخت حساب',async v=>showCode(await A.create(v.name,v.pass),enter),link('guide','راهنمای شروع')+' '+exit)}
+ else{view('login');form(g,'ورود',[['name','نام کاربری','text'],['pass','گذرواژه']],'ورود',async v=>{await A.login(v.name,v.pass);enter()},link('forgot','گذرواژه را فراموش کرده‌ام')+' '+link('guide','راهنمای شروع')+' '+exit)}
  if(inApp)g.insertAdjacentHTML('afterbegin','<p class="box">برای نصب و نگهداری درست اطلاعات، این صفحه را در Google Chrome باز کنید.</p>')}
 function forgot(){view('forgot');form($('#gate'),'بازیابی دسترسی',[['code','کد بازیابی','text'],...NEW],'تعیین گذرواژه تازه',async v=>showCode(await A.recover(v.code,v.pass),enter),link('back','بازگشت'))}
 /* هنگام قفل، صفحه برنامه دست‌نخورده می‌ماند و فقط پنهان می‌شود */
@@ -35,11 +35,12 @@ function lock(){if(state!=='app')return;state='lock';$('#head').hidden=$('#main'
 function enter(){view('app');page('home')}
 
 const MENU={'خانه':[['home','صفحه نخست']],'اشخاص':[['people','صفحه شخص و ثبت']],'داده‌ها':[['backup','پشتیبان و بازیابی'],['share','تبادل با اقوام']],
- 'امنیت':[['password','تغییر گذرواژه'],['logs','سوابق امنیتی']],'برنامه':[['settings','تنظیمات'],['about','درباره و پشتیبانی'],['quit','خروج از برنامه']]};
+ 'امنیت':[['password','تغییر گذرواژه'],['logs','سوابق امنیتی']],'برنامه':[['settings','تنظیمات'],['guide','راهنما'],['about','درباره و پشتیبانی'],['quit','خروج از برنامه']]};
 $('#nav').innerHTML=Object.entries(MENU).map(([t,i])=>`<details name="m"><summary>${t}</summary><div>${i.map(([a,l])=>link(a,l)).join('')}</div></details>`).join('');
 window.openPage=page;
 async function page(p){const m=$('#main'),u=await A.user();m.classList.toggle('wide',p==='people');document.body.classList.toggle('onperson',p==='people');
- if(p==='home'){m.innerHTML=`<div class="box"><h2>خوش آمدید، ${esc(u.name)}</h2><p>ثبت و ویرایش اشخاص از منوی «اشخاص» انجام می‌شود.</p>${Backup.dashboard(tree)}${install?link('install','نصب برنامه روی این دستگاه'):''}</div>`}
+ if(p==='home'){m.innerHTML=`<div class="box"><h2>خوش آمدید، ${esc(u.name)}</h2><p>ثبت و ویرایش اشخاص از منوی «اشخاص» انجام می‌شود.</p>${!tree.data.persons.size?`<div class="start"><b>فایل شروع از اقوام دارید؟</b><p>پیش از ثبت هر شخص، آن را باز کنید.</p>${link('share','فایل دریافت کرده‌ام')} ${link('guide','راهنمای شروع')}</div>`:tree.data.meta.get('start')?`<div class="start"><p>پس از تکمیل اطلاعات، فایل برگشتی را برای فرستنده بفرستید.</p>${link('share','ساخت فایل برگشتی')}</div>`:''}${Backup.dashboard(tree)}${install?link('install','نصب برنامه روی این دستگاه'):''}</div>`}
+ else if(p==='guide'){m.innerHTML=Guide();scrollTo(0,0)}
  else if(p.startsWith('stat:'))Lists.stat(m,tree,say,p.slice(5));
  else if(p==='share')Share.page(m,tree,say);
  else if(p==='bin')Lists.bin(m,tree,say);
@@ -51,10 +52,11 @@ async function page(p){const m=$('#main'),u=await A.user();m.classList.toggle('w
   m.innerHTML=`<div class="box"><h2>تنظیمات</h2>${sel('lock','قفل خودکار پس از',[[1,'۱ دقیقه'],[5,'۵ دقیقه'],[10,'۱۰ دقیقه'],[30,'۳۰ دقیقه']])}${sel('fx','جلوه‌های متحرک',[[true,'روشن'],[false,'خاموش']])}${sel('theme','پوسته',[['dark','شب'],['light','روز']])}${sel('font','فونت',[['VazirFD','وزیرمتن'],['Tahoma','تاهوما']])}${sel('size','اندازه فونت',[[14,'کوچک'],[16,'متوسط'],[19,'بزرگ']])}${link('reset','بازگشت به حالت اولیه')}</div>`;
   m.querySelectorAll('select').forEach(e=>e.onchange=()=>set({[e.name]:e.name==='fx'?e.value==='true':['lock','size'].includes(e.name)?+e.value:e.value}))}
  else if(p==='about'){const id=tree.data.meta.get('install:'+tree.db.name)?.value||(()=>{const v=crypto.randomUUID();tree.put('meta',{id:'install:'+tree.db.name,value:v});tree.save();return v})();
-  m.innerHTML=`<div class="box"><h2>شجره‌نامه من</h2><p>نسخه ${VER}، مرحله ۶-الف</p><p>شناسه نصب: <bdi>${id}</bdi></p><p>پشتیبانی: مهدی محسنی کوپائی. برای گزارش خطا، تصویر صفحه «سوابق امنیتی» و شماره نسخه را بفرستید.</p><p>نصب: در Chrome دکمه «نصب برنامه» یا منوی ⋮ و گزینه نصب. حذف: در پنجره برنامه، منوی ⋮ و Uninstall. هنگام حذف، گزینه پاک کردن داده‌ها را علامت نزنید.</p></div>`}
+  m.innerHTML=`<div class="box"><h2>شجره‌نامه من</h2><p>نسخه ${VER}، مرحله ۶-ب</p><p>شناسه نصب: <bdi>${id}</bdi></p><p>پشتیبانی: مهدی محسنی کوپائی. برای گزارش خطا، تصویر صفحه «سوابق امنیتی» و شماره نسخه را بفرستید.</p><p>نصب: در Chrome دکمه «نصب برنامه» یا منوی ⋮ و گزینه نصب. حذف: در پنجره برنامه، منوی ⋮ و Uninstall. هنگام حذف، گزینه پاک کردن داده‌ها را علامت نزنید.</p></div>`}
 }
 async function set(x){Object.assign(S,x);apply();document.documentElement.dataset.fx=S.fx;await A.save(S);say('تنظیمات ذخیره شد')}
 const ACT={lock,forgot,back:gate,
+ guide:()=>{if(state==='app')return page('guide');view('guide');$('#gate').innerHTML=Guide()+'<p style="text-align:center">'+link('back','بازگشت')+'</p>';scrollTo(0,0)},
  logout:async()=>{await A.log('خروج از حساب');view('gate');gate()},
  quit:async()=>{if(state==='app')lock();window.close();setTimeout(()=>say('مرورگر اجازه بستن نداد؛ پنجره را ببندید.'),300)},
  reset:async()=>{await set(A.DEF);page('settings')},
@@ -75,7 +77,11 @@ const still=matchMedia('(prefers-reduced-motion: reduce)'),C='const tree = root 
 setInterval(()=>{$('#rain').hidden=!S.fx;if(!S.fx||still.matches||document.hidden)return;document.querySelectorAll('#rain pre').forEach(p=>{p.textContent=(p.textContent+(Math.random()<.15?'\n':' ')+C[Math.random()*C.length|0]).split('\n').slice(-5).join('\n').slice(-150)})},150);
 const day=()=>$('#today').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());day();setInterval(day,60000);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;if(state==='app')page('home')});
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>A.log('خطا','کار بدون اینترنت آماده نشد'));
+if('serviceWorker'in navigator&&location.protocol!=='file:'){const sw=navigator.serviceWorker;let had=!!sw.controller;
+ /* نسخه تازه: کاربر خودش زمان باز شدن دوباره را انتخاب می‌کند */
+ sw.addEventListener('controllerchange',()=>{if(had)$('#update').hidden=false;had=true});
+ sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>A.log('خطا','کار بدون اینترنت آماده نشد'));
+ $('#reload').onclick=()=>location.reload()}
 navigator.storage?.persist?.().catch(()=>{});
 apply();document.documentElement.dataset.fx=S.fx;gate();
 })();
