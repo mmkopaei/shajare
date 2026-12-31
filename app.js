@@ -1,5 +1,5 @@
 (async()=>{
-const $=s=>document.querySelector(s), VER='۰.۱۰.۲', A=Auth;
+const $=s=>document.querySelector(s), VER='۰.۱۱.۰', A=Auth;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S, state='gate', last=Date.now(), timer, install;
 function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,5000)}
@@ -51,7 +51,7 @@ async function page(p){const m=$('#main'),u=await A.user();m.classList.toggle('w
   m.innerHTML=`<div class="box"><h2>تنظیمات</h2>${sel('lock','قفل خودکار پس از',[[1,'۱ دقیقه'],[5,'۵ دقیقه'],[10,'۱۰ دقیقه'],[30,'۳۰ دقیقه']])}${sel('fx','جلوه‌های متحرک',[[true,'روشن'],[false,'خاموش']])}${sel('theme','پوسته',[['dark','شب'],['light','روز']])}${sel('font','فونت',[['VazirFD','وزیرمتن'],['Tahoma','تاهوما']])}${sel('size','اندازه فونت',[[14,'کوچک'],[16,'متوسط'],[19,'بزرگ']])}${link('reset','بازگشت به حالت اولیه')}</div>`;
   m.querySelectorAll('select').forEach(e=>e.onchange=()=>set({[e.name]:e.name==='fx'?e.value==='true':['lock','size'].includes(e.name)?+e.value:e.value}))}
  else if(p==='about'){const id=tree.data.meta.get('install:'+tree.db.name)?.value||(()=>{const v=crypto.randomUUID();tree.put('meta',{id:'install:'+tree.db.name,value:v});tree.save();return v})();
-  m.innerHTML=`<div class="box"><h2>شجره‌نامه من</h2><p>نسخه ${VER}، مرحله ۵-ب</p><p>شناسه نصب: <bdi>${id}</bdi></p><p>پشتیبانی: مهدی محسنی کوپائی. برای گزارش خطا، تصویر صفحه «سوابق امنیتی» و شماره نسخه را بفرستید.</p><p>نصب: در Chrome دکمه «نصب برنامه» یا منوی ⋮ و گزینه نصب. حذف: در پنجره برنامه، منوی ⋮ و Uninstall. هنگام حذف، گزینه پاک کردن داده‌ها را علامت نزنید.</p></div>`}
+  m.innerHTML=`<div class="box"><h2>شجره‌نامه من</h2><p>نسخه ${VER}، مرحله ۵-ج</p><p>شناسه نصب: <bdi>${id}</bdi></p><p>پشتیبانی: مهدی محسنی کوپائی. برای گزارش خطا، تصویر صفحه «سوابق امنیتی» و شماره نسخه را بفرستید.</p><p>نصب: در Chrome دکمه «نصب برنامه» یا منوی ⋮ و گزینه نصب. حذف: در پنجره برنامه، منوی ⋮ و Uninstall. هنگام حذف، گزینه پاک کردن داده‌ها را علامت نزنید.</p></div>`}
 }
 async function set(x){Object.assign(S,x);apply();document.documentElement.dataset.fx=S.fx;await A.save(S);say('تنظیمات ذخیره شد')}
 const ACT={lock,forgot,back:gate,

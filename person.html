@@ -50,6 +50,8 @@ main{position:relative}main::before{content:"";position:absolute;inset:-4px;bord
 .dp{display:flex!important;gap:4px}#form .dp select{flex:1;width:auto;min-width:0}#form [hidden]{display:none!important}
 .del.cut{left:auto;right:2px}
 #list small{display:block;font-size:.8em;opacity:.75}label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px;justify-content:flex-start}label input[type=checkbox]{order:-1;width:auto!important;margin:0}label>span:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+#dlg{padding-top:0;scroll-padding-top:70px}.fh{position:sticky;top:0;z-index:2;background:#0b1512;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--line)}.fh h2{margin:0;min-width:0}.fh span{flex:none}
+#card2 a{color:#7cc4ff;overflow-wrap:anywhere}#card2 .cp{font-size:11px;margin-inline-start:6px;padding:0 6px}
 </style></head><body>
 <div class="top"><span><button id="back">بازگشت</button> <button id="home">شخص اصلی</button></span><b>شجره‌نامه من</b><span><button id="mk">★ شخص اصلی شود</button> <button id="new">＋ شخص جدید</button> <button id="bin">حذف‌شده‌ها</button> <button id="all">همه اشخاص</button> <button id="fs">⛶ تمام‌صفحه</button> <button id="fx">جلوه‌ها</button></span></div>
 <div id="msg" role="status"></div>
@@ -61,7 +63,7 @@ main{position:relative}main::before{content:"";position:absolute;inset:-4px;bord
 <section class="zone" id="kids" style="grid-column:1/-1"></section>
 </main>
 <div id="wins"></div>
-<dialog id="dlg"><form id="form"><h2 id="ft"></h2>
+<dialog id="dlg"><form id="form"><div class="fh"><h2 id="ft"></h2><span><button type="button" id="ok">ذخیره</button> <button type="button" id="no">انصراف</button></span></div>
 <label id="lrel">نوع نسبت<select name="rel"><option value="f">تنی</option><option value="p">ناتنی از پدر</option><option value="m">ناتنی از مادر</option></select></label>
 <label id="lco"><span id="cot"></span><select name="co"></select></label>
 <div id="sibs"></div><label>نام<input name="first" required></label><label>نام خانوادگی<input name="last"></label>
@@ -73,8 +75,7 @@ main{position:relative}main::before{content:"";position:absolute;inset:-4px;bord
 <label>وضعیت حیات<select name="life"><option value="a">زنده</option><option value="d">درگذشته</option><option value="s">شهید</option><option value="u">نامشخص</option></select></label>
 <label>تاریخ تولد<input name="born" placeholder="۱۳۵۰ یا ۱۳۵۰/۰۲/۱۵"></label><label>محل تولد<input name="place"></label><div id="dead"><label>تاریخ فوت / شهادت<input name="died"></label><label>محل فوت / شهادت<input name="dplace"></label><label>آرامگاه<input name="grave"></label><label>قطعه<input name="plot" inputmode="numeric" pattern="[0-9۰-۹]*"></label><label>ردیف<input name="grow" inputmode="numeric" pattern="[0-9۰-۹]*"></label><label>شماره<input name="gnum" inputmode="numeric" pattern="[0-9۰-۹]*"></label></div>
 <label>توضیحات<textarea name="note"></textarea></label>
-<button type="button" id="more">سایر مشخصات ▾</button><div id="ext" hidden><div id="contact"><label>محل سکونت<input name="city"></label><label>نشانی<input name="addr"></label><label>تلفن همراه<input name="mobile"></label><label>تلفن ثابت<input name="tel"></label><label>ایمیل<input name="email"></label><label>تلگرام<input name="telegram"></label><label>واتساپ<input name="whatsapp"></label><label>ایتا<input name="eitaa"></label><label>اینستاگرام<input name="insta"></label><label>کد ملی (اختیاری)<input name="ncode"></label></div><label>شغل<input name="job"></label><label>تحصیلات<input name="edu"></label><label>رابطه با پدر<select name="ft"><option value="bio">زیستی</option><option value="legal">قانونی</option><option value="adopt">فرزندخواندگی</option><option value="guard">سرپرستی</option></select></label><label>رابطه با مادر<select name="mt"><option value="bio">زیستی</option><option value="legal">قانونی</option><option value="adopt">فرزندخواندگی</option><option value="guard">سرپرستی</option></select></label></div>
-<div class="add"><button type="button" id="ok">ذخیره</button><button type="button" id="no">انصراف</button></div></form></dialog>
+<button type="button" id="more">سایر مشخصات ▾</button><div id="ext" hidden><div id="contact"><label>محل سکونت<input name="city"></label><label>نشانی<input name="addr"></label><label>تلفن همراه<input name="mobile"></label><label>تلفن ثابت<input name="tel"></label><label>ایمیل<input name="email"></label><label>تلگرام<input name="telegram"></label><label>واتساپ<input name="whatsapp"></label><label>ایتا<input name="eitaa"></label><label>اینستاگرام<input name="insta"></label><label>کد ملی (اختیاری)<input name="ncode"></label></div><label>شغل<input name="job"></label><label>تحصیلات<input name="edu"></label><label>رابطه با پدر<select name="ft"><option value="bio">زیستی</option><option value="legal">قانونی</option><option value="adopt">فرزندخواندگی</option><option value="guard">سرپرستی</option></select></label><label>رابطه با مادر<select name="mt"><option value="bio">زیستی</option><option value="legal">قانونی</option><option value="adopt">فرزندخواندگی</option><option value="guard">سرپرستی</option></select></label></div></form></dialog>
 <dialog id="ask"><p id="q"></p><div class="add"><button id="yes">حذف شود</button><button id="nope">انصراف</button></div></dialog>
 <dialog id="pick"><h2 id="pt2"></h2><input id="q2" placeholder="جستجوی نام" style="width:100%"><div id="list"></div><div class="add"><button id="pok">تأیید</button><button id="pno">بستن</button></div></dialog>
 <script>
@@ -132,7 +133,7 @@ function setRel(me,i,rel){const p=db[me],o=db[i];
  join(p.sib,i);join(o.sib,me);p.rel[i]=o.rel[me]=rel;for(const x of [p,o])if(x.father&&x.mother)marry(x.father,x.mother)}
 function histRow(h){const d=document.createElement('div');d.className='add';for(const [k,t] of [['first','نام قبلی'],['last','نام خانوادگی قبلی'],['date','تاریخ تعویض']]){const i=el('input');i.placeholder=t;i.value=h[k]||'';i.style.width='30%';d.append(i)}$('hs').append(d);datePick(d.children[2]);d.append(el('button','✕',()=>d.remove()));d.lastChild.type='button'}
 function add(role,sex,opt,link){const box={'پدر':'parents','مادر':'parents','برادر':'sib','خواهر':'sib','عمو':'pat','عمه':'pat','دایی':'mat','خاله':'mat','فرزند':'kids'}[role];
- opt={...opt,dup:role==='شخص جدید'?()=>$('all').click():()=>box?choose(box):chooseSpouse()};form('ثبت '+role,{sex,life:'a',rel:'f'},opt,({rel,co,...v})=>{const id=String(Date.now());db[id]={...v,sp:[],kids:[],sib:[],rel:{}};link(id,db[id],rel,co);tidy(id)})}
+ opt={...opt,dup:role==='شخص جدید'?()=>$('all').click():()=>box?choose(box):chooseSpouse()};form('ثبت '+(opt.title||role),{sex,life:'a',rel:'f'},opt,({rel,co,...v})=>{const id=String(Date.now());db[id]={...v,sp:[],kids:[],sib:[],rel:{}};link(id,db[id],rel,co);tidy(id)})}
 function setParent(me,key,id){const p=db[me],half=key==='father'?'m':'p';const others=sibs(me).filter(x=>!db[x][key]&&relOf(me,x)!==half);if(!db[me][key]){db[me][key]=id;join(db[id].kids,me)}
  const o=p[key==='father'?'mother':'father'];if(o)marry(id,o);if(others.length)setTimeout(()=>linkSibsToParent(me,key,id,others))}
 function linkSibsToParent(me,key,id,list){openPick('کدام خواهر و برادرها هم فرزند «'+full(db[id])+'» هستند؟',false);
@@ -144,9 +145,9 @@ function addSib(base,role,sex){const b=db[base];add(role,sex,{rel:1,sfx:f=>f.rel
  const group=rel==='f'?[base,...sibs(base).filter(x=>relOf(base,x)==='f')]:[base];
  for(const s of group){join(db[s].sib,id);join(n.sib,s);db[s].rel[id]=n.rel[s]=rel}
  for(const k of ['father','mother'])if(b[k]&&(rel==='f'||rel===(k==='father'?'p':'m'))){n[k]=b[k];join(db[b[k]].kids,id)}})}
-function addChild(){const me=cur,p=db[me],mine=p.sex==='m'?'father':'mother',other=p.sex==='m'?'mother':'father';
+function addChild(sex){const me=cur,p=db[me],mine=p.sex==='m'?'father':'mother',other=p.sex==='m'?'mother':'father';
  const co=byAge(p.sp.map(s=>s.id));
- add('فرزند','m',{co:[...co.map(i=>[i,full(db[i])]),['','نامشخص']],coTitle:p.sex==='m'?'مادر':'پدر',sfx:f=>p.sex==='m'?sfxOf(p):db[f.co.value]?sfxOf(db[f.co.value]):'',sy:f=>p.sex==='m'?p.sy:db[f.co.value]?.sy,last:f=>p.sex==='m'?p.last:(db[f.co.value]?.last||'')},(id,n,rel,c)=>{
+ add('فرزند',sex,{title:sex==='m'?'پسر':'دختر',co:[...co.map(i=>[i,full(db[i])]),['','نامشخص']],coTitle:p.sex==='m'?'مادر':'پدر',sfx:f=>p.sex==='m'?sfxOf(p):db[f.co.value]?sfxOf(db[f.co.value]):'',sy:f=>p.sex==='m'?p.sy:db[f.co.value]?.sy,last:f=>p.sex==='m'?p.last:(db[f.co.value]?.last||'')},(id,n,rel,c)=>{
   n[mine]=me;p.kids.push(id);if(c){n[other]=c;join(db[c].kids,id)}})}
 function remove(i){if(parent.PersonStore.isView(i)){$('msg').textContent='این شخص «فقط دیدن» است.';return}doRemove(i)}
 function doRemove(id){$('q').textContent='«'+full(db[id])+'» حذف شود؟ به «حذف‌شده‌ها» می‌رود و قابل بازیابی است.';$('ask').showModal();$('nope').onclick=()=>$('ask').close();
@@ -174,11 +175,24 @@ function draw(){const p=db[cur],me=cur;document.documentElement.style.setPropert
  zone('sib','برادر و خواهر',[['برادر',()=>addSib(me,'برادر','m')],['خواهر',()=>addSib(me,'خواهر','f')]],byAge(sibs(me)).map(i=>sibRole(me,i,['برادر','خواهر'])));
  zone('sp','همسران',[['همسر',()=>add('همسر',p.sex==='m'?'f':'m',{},id=>{marry(me,id);setTimeout(()=>linkKids(me,id))})],['انتخاب از ثبت‌شده',chooseSpouse]],byAge(p.sp.map(x=>x.id)).map(i=>{const s=p.sp.find(x=>x.id===i),m=MAR[s.st],d=card(i,'همسر',m[0],m[1]+' · '+LIFE[db[i].life][1]),sel=el('select');
    for(const k in MAR)sel.add(new Option(MAR[k][1],k,false,k===s.st));sel.onchange=()=>{s.st=db[i].sp.find(x=>x.id===me).st=sel.value;save();draw()};d.append(sel);if(p.kids.length){const kb=el('button','فرزندان',()=>linkKids(me,i));kb.className='kb';d.append(kb)}return d}));
- zone('kids','فرزندان',[['فرزند',addChild]],byAge(p.kids).map(i=>{const o=db[i][p.sex==='m'?'mother':'father'];return card(i,(db[i].sex==='m'?'پسر':'دختر')+(p.sp.length>1&&o?' از '+db[o].first:''))}));
+ zone('kids','فرزندان',[['پسر',()=>addChild('m')],['دختر',()=>addChild('f')]],byAge(p.kids).map(i=>{const o=db[i][p.sex==='m'?'mother':'father'];return card(i,(db[i].sex==='m'?'پسر':'دختر')+(p.sp.length>1&&o?' از '+db[o].first:''))}));
  const nm=i=>i&&db[i]?full(db[i]):'',rows=[['نام',shown(p)],['نام خانوادگی',p.last],['پسوند خانوادگی',sfxOf(p)],['نام مستعار',p.nick],['نام‌های قبلی',(p.chg||[]).map(c=>((c.first||'')+' '+(c.last||'')).trim()+(c.date?' ('+c.date+')':'')).join('، ')],['جنسیت',p.sex==='m'?'مرد':'زن'],['وضعیت حیات',LIFE[p.life][1]],['تاریخ تولد',p.born],['محل تولد',p.place],['پدر',nm(p.father)],['مادر',nm(p.mother)],['همسران',p.sp.map(x=>nm(x.id)+' ('+MAR[x.st][1]+')').join('، ')],['فرزندان',p.kids.map(nm).join('، ')],...(dead(p)?[['تاریخ فوت / شهادت',p.died],['محل فوت / شهادت',p.dplace],['آرامگاه',p.grave],['قطعه',p.plot],['ردیف',p.grow],['شماره',p.gnum]]:[['محل سکونت',p.city],['نشانی',p.addr],['تلفن همراه',p.mobile],['تلفن ثابت',p.tel],['ایمیل',p.email],['تلگرام',p.telegram],['واتساپ',p.whatsapp],['ایتا',p.eitaa],['اینستاگرام',p.insta],['کد ملی',p.ncode]]),['شغل',p.job],['تحصیلات',p.edu],['توضیحات',p.note]];
- $('card2').replaceChildren(el('button','✕ بستن',()=>$('card2').hidden=true),...rows.filter(x=>x[1]).map(([k,v])=>{const d=el('div');d.append(el('b',k+': '),v);return d}));
+ $('card2').replaceChildren(el('button','✕ بستن',()=>$('card2').hidden=true),...rows.filter(x=>x[1]).map(([k,v])=>{const d=el('div');d.append(el('b',k+': '),...contact(k,v));return d}));
  $('card2').hidden=$('card2').dataset.id!==me||$('card2').hidden;$('card2').dataset.id=me;$('more2').onclick=()=>$('card2').hidden=!$('card2').hidden;
  $('det').replaceChildren(...[['تولد',p.born],['محل تولد',p.place],['فوت / شهادت',dead(p)?p.died:''],['محل سکونت',p.city],['شغل',p.job],...(dead(p)?[['محل فوت',p.dplace],['آرامگاه',p.grave],['قطعه',p.plot],['ردیف',p.grow],['شماره',p.gnum]]:[]),['توضیحات',p.note]].filter(x=>x[1]).map(x=>el('span',x[0]+': '+x[1])))}
+function contact(k,v){if(!['ایمیل','تلفن همراه','تلفن ثابت','تلگرام','واتساپ','ایتا','اینستاگرام','نشانی','کد ملی'].includes(k))return [v];
+ const s=String(v).trim(),latin=s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)),digits=latin.replace(/[\s()-]/g,''),num=/^\+?\d{7,15}$/.test(digits)?digits.replace(/^00/,'+').replace(/^0/,'+98'):'';
+ const user=latin.replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me|eitaa\.com|instagram\.com)\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,''),ok=/^[A-Za-z][\w.]{2,}$/.test(user);
+ let url='';if(k==='ایمیل'&&/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(s))url='mailto:'+s;
+ else if(k.startsWith('تلفن')&&num)url='tel:'+digits;
+ else if(k==='واتساپ'&&num)url='https://wa.me/'+num.replace('+','');
+ else if(k==='تلگرام')url=num?'https://t.me/'+num:ok?'https://t.me/'+user:'';
+ else if(k==='ایتا'&&ok)url='https://eitaa.com/'+user;
+ else if(k==='اینستاگرام'&&ok)url='https://instagram.com/'+user;
+ const t=el(url?'a':'bdi',s);if(url){t.href=url;t.dir='ltr';if(url.startsWith('http')){t.target='_blank';t.rel='noopener noreferrer'}}
+ const c=el('button','کپی',()=>{const done=()=>{c.textContent='کپی شد';setTimeout(()=>c.textContent='کپی',1500)};
+  const old=()=>{const a=el('textarea');a.value=s;document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();if(r)done()};
+  navigator.clipboard?navigator.clipboard.writeText(s).then(done,old):old()});c.type='button';c.className='cp';return [t,c]}
 function lockForm(){const S=parent.PersonStore,view=S.isView(cur),keys=view?[...S.locks(cur),'ft','mt']:[],f=$('form');
  $('fix')?.remove();f.querySelectorAll('[data-lock]').forEach(e=>{e.disabled=false;delete e.dataset.lock});
  if(!view)return;const off=e=>{e.disabled=true;e.dataset.lock=1};
