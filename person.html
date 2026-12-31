@@ -52,6 +52,14 @@ main{position:relative}main::before{content:"";position:absolute;inset:-4px;bord
 #list small{display:block;font-size:.8em;opacity:.75}label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px;justify-content:flex-start}label input[type=checkbox]{order:-1;width:auto!important;margin:0}label>span:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
 #dlg{padding-top:0;scroll-padding-top:70px}.fh{position:sticky;top:0;z-index:2;background:#0b1512;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--line)}.fh h2{margin:0;min-width:0}.fh span{flex:none}
 #card2 a{color:#7cc4ff;overflow-wrap:anywhere}#card2 .cp{font-size:11px;margin-inline-start:6px;padding:0 6px}
+/* چیدمان گوشی */
+@media(max-width:700px){body{font-size:15px}
+.top{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.top>b{display:none}.top>span{display:contents}.top button{min-height:36px}
+main{grid-template-columns:minmax(0,1fr);padding:10px 8px;gap:12px}main>section{grid-column:1/-1;order:0}
+main>.center{order:-6}main>#parents{order:-5}main>#sp{order:-4}main>#kids{order:-3}main>#sib{order:-2}
+.cards,#kids .cards{max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card>button:first-child{padding:4px 24px;overflow-wrap:normal;word-break:normal}.card small{font-size:12px}.card select,.kb{font-size:13px}
+.zone h3{font-size:16px}.del{font-size:15px}.frame{width:150px;height:183px}h2{font-size:18px}#det span{font-size:13px}}
 </style></head><body>
 <div class="top"><span><button id="back">بازگشت</button> <button id="home">شخص اصلی</button></span><b>شجره‌نامه من</b><span><button id="mk">★ شخص اصلی شود</button> <button id="new">＋ شخص جدید</button> <button id="bin">حذف‌شده‌ها</button> <button id="all">همه اشخاص</button> <button id="fs">⛶ تمام‌صفحه</button> <button id="fx">جلوه‌ها</button></span></div>
 <div id="msg" role="status"></div>
