@@ -72,11 +72,11 @@ main>.center{order:-6}main>#parents{order:-5}main>#sp{order:-4}main>#kids{order:
 <section class="zone" id="kids" style="grid-column:1/-1"></section>
 </main>
 <div id="wins"></div>
-<dialog id="dlg"><form id="form"><div class="fh"><h2 id="ft"></h2><span><button type="button" id="ok">ذخیره</button> <button type="button" id="no">انصراف</button></span></div>
+<dialog id="dlg"><form id="form" autocomplete="off"><div class="fh"><h2 id="ft"></h2><span><button type="button" id="ok">ذخیره</button> <button type="button" id="no">انصراف</button></span></div>
 <label id="lrel">نوع نسبت<select name="rel"><option value="f">تنی</option><option value="p">ناتنی از پدر</option><option value="m">ناتنی از مادر</option></select></label>
 <label id="lco"><span id="cot"></span><select name="co"></select></label>
-<div id="sibs"></div><label>نام<input name="first" required></label><label>نام خانوادگی<input name="last"></label>
-<label>پسوند خانوادگی<input name="sfx" placeholder="خالی یعنی بدون پسوند"></label>
+<div id="sibs"></div><label>نام<input name="first" autocomplete="off" required></label><label>نام خانوادگی<input name="last" autocomplete="off"></label>
+<label>پسوند خانوادگی<input name="sfx" autocomplete="off" placeholder="خالی یعنی بدون پسوند"></label>
 <label>نام مستعار<input name="nick"></label>
 <div class="syrow"><label id="lsy"><span><input type="checkbox" name="sy" style="width:auto"> سید / سادات</span></label><label>نمایش زنان<select name="tt"><option value="a">فاطمه سادات</option><option value="b">سیده فاطمه</option></select></label></div>
 <div id="hs"></div><button type="button" id="addh">＋ تغییر نام / نام خانوادگی</button>
@@ -119,7 +119,7 @@ function sibRole(base,i,names){const h=relOf(base,i),role=names[db[i].sex==='m'?
 function zone(box,title,adds,cards){const a=el('div');a.className='add';for(const [t,fn] of adds)a.append(el('button','＋ '+t,fn));if(box!=='sp')a.append(el('button','انتخاب از ثبت‌شده',()=>choose(box)));
  const c=el('div');c.className='cards';c.style.setProperty('--n',cards.length>8?3:cards.length>4?2:1);if(box==='kids')c.style.setProperty('--n',Math.min(6,cards.length||1));
  c.append(...cards);for(const d of cards){const u=el('button','✂',()=>unlink(box,d.dataset.id));u.className='del cut';u.title='برداشتن رابطه';d.append(u)}$(box).replaceChildren(el('h3',title),a,c)}
-function form(title,data,opt,done){const f=$('form');f.reset();$('ft').textContent=title;
+function form(title,data,opt,done){const f=$('form');f.reset();/* قفل فرم قبلی به فرم تازه نرسد */$('fix')?.remove();f.querySelectorAll('[data-lock]').forEach(e=>{e.disabled=false;delete e.dataset.lock});$('ft').textContent=title;
  $('lrel').hidden=!opt.rel;$('lco').hidden=!opt.co;f.co.replaceChildren();f.co.onchange=f.rel.onchange=null;
  if(opt.co){$('cot').textContent=opt.coTitle;for(const [v,t] of opt.co)f.co.add(new Option(t,v))}
  for(const k in data)if(f[k]&&k!=='sy')f[k].value=data[k]??'';
@@ -129,7 +129,7 @@ function form(title,data,opt,done){const f=$('form');f.reset();$('ft').textConte
  f.querySelectorAll('.dp').forEach(x=>x.remove());for(const k of ['born','died'])f[k].value=data[k]||'';[f.born,f.died].forEach(datePick);
  const vis=()=>{const d=f.life.value==='d'||f.life.value==='s';$('dead').hidden=!d;$('contact').hidden=d};f.life.onchange=vis;vis();
  $('ext').hidden=true;$('more').onclick=()=>$('ext').hidden=!$('ext').hidden;f.ncode.setCustomValidity('');f.ncode.oninput=()=>f.ncode.setCustomValidity('');
- $('ok').onclick=()=>{const bad=!$('contact').hidden&&!ncodeOk(f.ncode.value);f.ncode.setCustomValidity(bad?'کد ملی درست نیست':'');if(bad)$('ext').hidden=false;if(!f.reportValidity())return;const v=Object.fromEntries(new FormData(f));v.sy=f.sy.checked;v.chg=[...$('hs').children].map(d=>{const [a,b,c]=[...d.querySelectorAll('input')].map(x=>x.value.trim());return {first:a,last:b,date:c}}).filter(h=>h.first||h.last);const go=()=>{done(v);save();$('dlg').close();draw()},same=opt.dup?twins(v):[];if(!same.length)return go();
+ $('ok').onclick=()=>{const bad=!$('contact').hidden&&!ncodeOk(f.ncode.value);f.ncode.setCustomValidity(bad?'کد ملی درست نیست':'');if(bad)$('ext').hidden=false;if(!f.reportValidity())return;const v=Object.fromEntries(new FormData(f));v.sy=f.sy.checked;if(['first','last','sfx'].some(k=>/[A-Za-z]/.test(v[k]||''))&&!confirm('نام، نام خانوادگی یا پسوند با حروف انگلیسی نوشته شده است. به همین شکل ذخیره شود؟'))return;v.chg=[...$('hs').children].map(d=>{const [a,b,c]=[...d.querySelectorAll('input')].map(x=>x.value.trim());return {first:a,last:b,date:c}}).filter(h=>h.first||h.last);const go=()=>{done(v);save();$('dlg').close();draw()},same=opt.dup?twins(v):[];if(!same.length)return go();
   openPick('این شخص شاید از قبل ثبت شده باشد',false);$('pok').hidden=true;
   $('list').replaceChildren(...same.map(i=>row('p',i)),el('button','همان شخص است (انتخاب از ثبت‌شده)',()=>{$('pick').close();$('dlg').close();opt.dup();$('q2').value=v.first;$('q2').oninput?.()}),el('button','شخص دیگری است؛ ثبت شود',()=>{$('pick').close();go()}))};$('dlg').showModal()}
 function sibRows(me){$('sibs').replaceChildren();if(!me)return;const list=byAge(sibs(me));
