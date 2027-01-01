@@ -53,5 +53,22 @@ function page(m,t){const now=parts(new Date()),say=t.sayyidSet(),{out,partial}=l
   $('#nowm').onclick=()=>{st.m=now.m;st.y=now.y;draw()};
   $('#prev').onclick=()=>go(-1);$('#nxt').onclick=()=>go(1);$('#mon').onchange=e=>{st.m=+e.target.value;draw()};$('#kind').onchange=e=>{st.kind=e.target.value;draw()}};
  draw()}
-g.Cal={page,home,greg,toG,next,parts};
+/* سن و فاصله از درگذشت به سال، ماه، روز */
+const read=s=>(String(s||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).match(/\d+/g)||[]).map(Number);
+const len=(y,m)=>m<=6?31:m<=11?30:toG(y,12,30)?30:29;
+/* تاریخ ناقص: «حدود»؛ تاریخ نادرست یا وارونه: خالی */
+function span(a,b){const [y,m,d]=a,[Y,M,D]=b;if(!y||!Y)return '';
+ if(!m||!d||!M||!D){const n=m&&M?Math.floor(((Y-y)*12+M-m)/12):Y-y;return n>0?'حدود '+fa(n)+' سال':''}
+ const end=toG(Y,M,D);if(!toG(y,m,d)||!end)return '';
+ const at=n=>{const t=y*12+m-1+n,yy=Math.floor(t/12),mm=t%12+1;return toG(yy,mm,Math.min(d,len(yy,mm)))};
+ let n=(Y-y)*12+M-m;if(at(n)>end)n--;if(n<0)return '';
+ const days=Math.round((end-at(n))/864e5);
+ return [[Math.floor(n/12),'سال'],[n%12,'ماه'],[days,'روز']].filter(x=>x[0]).map(x=>fa(x[0])+' '+x[1]).join(' و ')||'کمتر از یک روز'}
+function age(born,died,life,now=new Date()){const b=read(born),x=read(died),t=parts(now),today=[t.y,t.m,t.d],out=[];
+ if(b[0]&&(b[0]<1200||b[0]>1500))return out;
+ if(life==='a'){const s=span(b,today);if(s)out.push('سن: '+s)}
+ else if((life==='d'||life==='s')&&x[0]>=1200&&x[0]<=1500){const w=life==='s'?'شهادت':'درگذشت',s=span(b,x),g2=span(x,today);
+  if(s)out.push('سن هنگام '+w+': '+s);if(g2)out.push('گذشته از '+w+': '+g2)}
+ return out}
+g.Cal={age,span,page,home,greg,toG,next,parts};
 })(globalThis);
