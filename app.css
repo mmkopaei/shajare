@@ -47,3 +47,4 @@ main:has(.chart){max-width:none;margin:8px auto;padding:0 8px}.chart{padding:10p
 #cview .n{cursor:pointer}#cview .n rect{fill:var(--card);stroke:var(--g);stroke-width:1.6}#cview .n.f rect{stroke:#e58bb4}#cview .n.dead rect{stroke:#8b9490}#cview .n.main rect,#cview .n.on rect{stroke:var(--gold);stroke-width:3}
 #cview text{fill:currentColor;font-size:14px;text-anchor:middle}#cview text.sub{font-size:12px;opacity:.75}
 .chart #toperson{margin-bottom:6px}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}.ev b,.ev span,.ev small{display:block}.ev button{flex:none;font-size:13px}.ev.death b{color:var(--mute)}.soon{margin-top:16px}.soon h3{color:var(--gold);margin:0 0 4px}.cal .cbar{justify-content:space-between}.cal .cbar select{flex:1}.cal #kind{width:100%}

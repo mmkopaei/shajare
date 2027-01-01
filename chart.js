@@ -75,6 +75,7 @@ function viewer(box,d,open){
 function showPath(start,steps){path={start,steps};g.openPage('chart')}
 function page(m,t){
  const say=t.sayyidSet(),name=i=>t.fullName(i,say),people=t.live('persons');
+ const parents=i=>t.parentsOf(i).map(l=>(l.role==='father'?'پدر: ':'مادر: ')+name(l.parent)).join('، ')||'والدین ثبت نشده';
  const route_=path;path=null;let onPath=route_;
  /* از صفحه شخص: همان شخص محور نمودار است و دکمه بازگشت دارد */
  const back=from;from=null;if(back)st.root=back;
@@ -102,7 +103,7 @@ function page(m,t){
  $('#cin').onclick=()=>view.zoom(1.25);$('#cout').onclick=()=>view.zoom(.8);$('#cfit').onclick=()=>view.show(true);
  $('#cq').onfocus=()=>$('#cq').select();
  $('#cq').oninput=()=>{const q=norm($('#cq').value),l=q?people.filter(p=>norm(name(p.id)+(p.nick||'')).includes(q)):[];
-  $('#cfound').innerHTML=l.slice(0,12).map(p=>`<div class="row"><b>${esc(name(p.id))}</b><button type="button" data-p="${p.id}">انتخاب</button></div>`).join('')+(q&&!l.length?'<p>کسی پیدا نشد.</p>':'');
+  $('#cfound').innerHTML=l.slice(0,12).map(p=>`<div class="row"><span><b>${esc(name(p.id))}</b><small>${esc(parents(p.id))}</small></span><button type="button" data-p="${p.id}">انتخاب</button></div>`).join('')+(q&&!l.length?'<p>کسی پیدا نشد.</p>':'');
   $('#cfound').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.root=b.dataset.p;onPath=null;render()})};
  render()}
 g.Chart={open,page,showPath,tree,route};
