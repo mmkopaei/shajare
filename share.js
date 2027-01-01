@@ -13,8 +13,12 @@ function groups(t,me,s){
  const keep=new Set([...own,me,...walk(s,up)]);
  const mine=family(me).filter(x=>!keep.has(x));
  const dad=L.find(l=>l.child===me&&l.role==='father')?.parent,mum=L.find(l=>l.child===me&&l.role==='mother')?.parent;
- const pat=dad?[dad,...walk(dad,up)].flatMap(x=>[x,...sp(x)]).concat(sib(dad).flatMap(family)).filter(x=>!keep.has(x)&&x!==mum):[];
- return {own,mine:new Set(mine),pat:new Set(pat)}}
+ /* هر طرف: والد، نیاکان، همسرانشان و خانواده خواهر و برادرهای والد */
+ const side=p=>p?[p,...walk(p,up)].flatMap(x=>[x,...sp(x)]).concat(sib(p).flatMap(family)):[];
+ const trim=(a,other)=>new Set(a.filter(x=>!keep.has(x)&&x!==other)),rp=side(dad),rm=side(mum);
+ /* اگر گیرنده خودش از همان طرف باشد، گزینه کنار گذاشتن آن طرف نمایش داده نمی‌شود */
+ const pat=rp.includes(s)&&!rm.includes(s)?new Set():trim(rp,mum),mat=rm.includes(s)&&!rp.includes(s)?new Set():trim(rm,dad);
+ return {own,mine:new Set(mine),pat,mat}}
 const parentsText=(t,i)=>t.live('parents').filter(l=>l.child===i&&t.person(l.parent)).map(l=>(l.role==='father'?'پدر: ':'مادر: ')+t.fullName(l.parent)).join('، ')||'والدین ثبت نشده';
 const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/[\s\u200c]/g,'');
 function download(text,tag){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=`shajare-${tag}-${Date.now()%1000000}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
@@ -34,8 +38,8 @@ function page(m,t,say){
   m.innerHTML=`<div class="box"><h2>ساخت فایل شروع</h2><label>جستجوی گیرنده فایل (نقطه شروع)<input id="q" autocomplete="off" placeholder="نام یا نام خانوادگی"></label><div id="found"></div><div id="list"></div></div>`;
   const choose=s=>{const G=groups(t,me,s),n=k=>G[k].size.toLocaleString('fa-IR');$('#found').innerHTML='';$('#q').value=t.fullName(s);
    $('#list').innerHTML=`<p><b>${esc(t.fullName(s))}</b><br><small>${esc(parentsText(t,s))}</small></p><p>همه اطلاعات ارسال می‌شود. خانواده خود گیرنده قابل ویرایش است؛ در بقیه فقط جای خالی پر می‌شود و یادداشت اصلاح می‌گذارد.</p>
-   <label class="chk"><input type="checkbox" id="x1"> همسر و فرزندان من ارسال نشوند (${n('mine')} نفر)</label><label class="chk"><input type="checkbox" id="x2"> خانواده پدری من ارسال نشود (${n('pat')} نفر)</label>${options}<button id="make">ساخت فایل شروع</button>`;
-   $('#make').onclick=()=>{const ids=t.live('persons').map(p=>p.id).filter(i=>!($('#x1').checked&&G.mine.has(i))&&!($('#x2').checked&&G.pat.has(i)));
+   <label class="chk"><input type="checkbox" id="x1"> همسر و فرزندان من ارسال نشوند (${n('mine')} نفر)</label>${G.pat.size?`<label class="chk"><input type="checkbox" id="x2"> خانواده پدری من ارسال نشود (${n('pat')} نفر)</label>`:''}${G.mat.size?`<label class="chk"><input type="checkbox" id="x3"> خانواده مادری من ارسال نشود (${n('mat')} نفر)</label>`:''}${options}<button id="make">ساخت فایل شروع</button>`;
+   $('#make').onclick=()=>{const ids=t.live('persons').map(p=>p.id).filter(i=>!($('#x1').checked&&G.mine.has(i))&&!($('#x2')?.checked&&G.pat.has(i))&&!($('#x3')?.checked&&G.mat.has(i)));
     send({ids,view:ids.filter(i=>!G.own.has(i)),person:s},'start','ساخت فایل شروع').catch(x=>say(x.message,true))}};
   $('#q').oninput=()=>{$('#list').innerHTML='';const q=norm($('#q').value),l=q?people.filter(p=>p.id!==me&&norm(name(p)+t.fullName(p.id)+(p.nick||'')).includes(q)):[];
    $('#found').innerHTML=l.slice(0,30).map(p=>`<div class="row"><span><b>${esc(t.fullName(p.id))}</b><small>${esc(parentsText(t,p.id))}</small></span><button data-id="${p.id}">انتخاب</button></div>`).join('')+(q&&!l.length?'<p>کسی پیدا نشد.</p>':l.length>30?'<p>بقیه را با نوشتن نام کامل‌تر پیدا کنید.</p>':'');
