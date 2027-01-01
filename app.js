@@ -1,5 +1,5 @@
 (async()=>{
-const $=s=>document.querySelector(s), VER='۰.۱۳.۲', A=Auth;
+const $=s=>document.querySelector(s), VER='۰.۱۴.۰', A=Auth;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S, state='gate', last=Date.now(), timer, install;
 function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,5000)}
@@ -34,12 +34,13 @@ function lock(){if(state!=='app')return;state='lock';$('#head').hidden=$('#main'
  form($('#gate'),'برنامه قفل است',[['pass','گذرواژه']],'باز کردن',async v=>{await A.login(null,v.pass);state='app';$('#gate').hidden=true;$('#gate').innerHTML='';$('#head').hidden=$('#main').hidden=false;last=Date.now()},link('logout','خروج از حساب')+' '+exit)}
 function enter(){view('app');page('home')}
 
-const MENU={'خانه':[['home','صفحه نخست']],'اشخاص':[['people','صفحه شخص و ثبت']],'داده‌ها':[['backup','پشتیبان و بازیابی'],['share','تبادل با اقوام']],
+const MENU={'خانه':[['home','صفحه نخست']],'اشخاص':[['people','صفحه شخص و ثبت'],['kin','چه نسبتی دارند؟']],'داده‌ها':[['backup','پشتیبان و بازیابی'],['share','تبادل با اقوام']],
  'امنیت':[['password','تغییر گذرواژه'],['logs','سوابق امنیتی']],'برنامه':[['settings','تنظیمات'],['guide','راهنما'],['about','درباره و پشتیبانی'],['quit','خروج از برنامه']]};
 $('#nav').innerHTML=Object.entries(MENU).map(([t,i])=>`<details name="m"><summary>${t}</summary><div>${i.map(([a,l])=>link(a,l)).join('')}</div></details>`).join('');
 window.openPage=page;
 async function page(p){const m=$('#main'),u=await A.user();m.classList.toggle('wide',p==='people');document.body.classList.toggle('onperson',p==='people');
  if(p==='home'){m.innerHTML=`<div class="box"><h2>خوش آمدید، ${esc(u.name)}</h2><p>ثبت و ویرایش اشخاص از منوی «اشخاص» انجام می‌شود.</p>${!tree.data.persons.size?`<div class="start"><b>فایل شروع از اقوام دارید؟</b><p>پیش از ثبت هر شخص، آن را باز کنید.</p>${link('share','فایل دریافت کرده‌ام')} ${link('guide','راهنمای شروع')}</div>`:tree.data.meta.get('start')?`<div class="start"><p>پس از تکمیل اطلاعات، فایل برگشتی را برای فرستنده بفرستید.</p>${link('share','ساخت فایل برگشتی')}</div>`:''}${Backup.dashboard(tree)}${install?link('install','نصب برنامه روی این دستگاه'):''}</div>`}
+ else if(p==='kin'){Kin.page(m,tree)}
  else if(p==='guide'){m.innerHTML=Guide();scrollTo(0,0)}
  else if(p.startsWith('stat:'))Lists.stat(m,tree,say,p.slice(5));
  else if(p==='share')Share.page(m,tree,say);
@@ -52,7 +53,7 @@ async function page(p){const m=$('#main'),u=await A.user();m.classList.toggle('w
   m.innerHTML=`<div class="box"><h2>تنظیمات</h2>${sel('lock','قفل خودکار پس از',[[1,'۱ دقیقه'],[5,'۵ دقیقه'],[10,'۱۰ دقیقه'],[30,'۳۰ دقیقه']])}${sel('fx','جلوه‌های متحرک',[[true,'روشن'],[false,'خاموش']])}${sel('theme','پوسته',[['dark','شب'],['light','روز']])}${sel('font','فونت',[['VazirFD','وزیرمتن'],['Tahoma','تاهوما']])}${sel('size','اندازه فونت',[[14,'کوچک'],[16,'متوسط'],[19,'بزرگ']])}${link('reset','بازگشت به حالت اولیه')}</div>`;
   m.querySelectorAll('select').forEach(e=>e.onchange=()=>set({[e.name]:e.name==='fx'?e.value==='true':['lock','size'].includes(e.name)?+e.value:e.value}))}
  else if(p==='about'){const id=tree.data.meta.get('install:'+tree.db.name)?.value||(()=>{const v=crypto.randomUUID();tree.put('meta',{id:'install:'+tree.db.name,value:v});tree.save();return v})();
-  m.innerHTML=`<div class="box"><h2>شجره‌نامه من</h2><p>نسخه ${VER}، مرحله ۶-ب</p><p>شناسه نصب: <bdi>${id}</bdi></p><p>پشتیبانی: مهدی محسنی کوپائی. برای گزارش خطا، تصویر صفحه «سوابق امنیتی» و شماره نسخه را بفرستید.</p><p>نصب: در Chrome دکمه «نصب برنامه» یا منوی ⋮ و گزینه نصب. حذف: در پنجره برنامه، منوی ⋮ و Uninstall. هنگام حذف، گزینه پاک کردن داده‌ها را علامت نزنید.</p></div>`}
+  m.innerHTML=`<div class="box"><h2>شجره‌نامه من</h2><p>نسخه ${VER}، مرحله ۷-الف</p><p>شناسه نصب: <bdi>${id}</bdi></p><p>پشتیبانی: مهدی محسنی کوپائی. برای گزارش خطا، تصویر صفحه «سوابق امنیتی» و شماره نسخه را بفرستید.</p><p>نصب: در Chrome دکمه «نصب برنامه» یا منوی ⋮ و گزینه نصب. حذف: در پنجره برنامه، منوی ⋮ و Uninstall. هنگام حذف، گزینه پاک کردن داده‌ها را علامت نزنید.</p></div>`}
 }
 async function set(x){Object.assign(S,x);apply();document.documentElement.dataset.fx=S.fx;await A.save(S);say('تنظیمات ذخیره شد')}
 const ACT={lock,forgot,back:gate,
