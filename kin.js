@@ -101,7 +101,7 @@ function find(t,a,b){
  for(const p of res.sort((x,y)=>cost(x)-cost(y))){
   const w=word(G,a,p),key=w+'|'+p.map(s=>s.to).join();if(seen.has(key))continue;seen.add(key);
   out.push({word:w,back:word(G,b,reverse(G,a,p)),blood:!p.some(s=>s.k==='S'),
-   adopted:p.some(s=>s.type&&s.type!=='bio'||s.kind==='k'),steps:p.map(s=>({id:s.to,word:STEP(G,s)}))})}
+   adopted:p.some(s=>s.type&&s.type!=='bio'||s.kind==='k'),steps:p.map(s=>({id:s.to,k:s.k,word:STEP(G,s)}))})}
  return out}
 
 /* ---------- صفحه ---------- */
@@ -122,7 +122,8 @@ function page(m,t){
   if(a===b){res.innerHTML='<p>هر دو یک شخص هستند.</p>';return}
   const r=find(t,a,b),n=x=>x.toLocaleString('fa-IR');
   res.innerHTML=!r.length?'<p>در اطلاعات ثبت‌شده نسبتی پیدا نشد. ممکن است یک حلقه (والد، خواهر و برادر یا ازدواج) ثبت نشده باشد.</p>':
-   (r.length>1?`<p>${n(r.length)} راه نسبت پیدا شد:</p>`:'')+r.slice(0,8).map(x=>`<section class="rel"><p><b>${esc(name(b))}</b> <em>${esc(ez(x.word))}</em> <b>${esc(name(a))}</b> است.</p><p><b>${esc(name(a))}</b> <em>${esc(ez(x.back))}</em> <b>${esc(name(b))}</b> است.</p>${x.adopted?'<small>بخشی از این مسیر از راه فرزندخواندگی یا سرپرستی است.</small>':''}<ol><li>${esc(name(a))}</li>${x.steps.map(s=>`<li><small>${esc(s.word)}:</small> ${esc(name(s.id))}</li>`).join('')}</ol></section>`).join('')};
+   (r.length>1?`<p>${n(r.length)} راه نسبت پیدا شد:</p>`:'')+r.slice(0,8).map(x=>`<section class="rel"><p><b>${esc(name(b))}</b> <em>${esc(ez(x.word))}</em> <b>${esc(name(a))}</b> است.</p><p><b>${esc(name(a))}</b> <em>${esc(ez(x.back))}</em> <b>${esc(name(b))}</b> است.</p>${x.adopted?'<small>بخشی از این مسیر از راه فرزندخواندگی یا سرپرستی است.</small>':''}<ol><li>${esc(name(a))}</li>${x.steps.map(s=>`<li><small>${esc(s.word)}:</small> ${esc(name(s.id))}</li>`).join('')}</ol><button type="button" data-path="${r.indexOf(x)}">نمایش روی نمودار</button></section>`).join('');
+  res.querySelectorAll('[data-path]').forEach(el=>el.onclick=()=>g.Chart.showPath(a,r[+el.dataset.path].steps))};
  for(const i of [0,1]){q(i).onfocus=()=>q(i).select();
   q(i).oninput=()=>{sel[i]=null;m.querySelector('#res').innerHTML='';const v=norm(q(i).value),l=v?people.filter(p=>norm(name(p.id)+(p.nick||'')).includes(v)):[];
    list(i).innerHTML=l.slice(0,20).map(p=>`<div class="row"><span><b>${esc(name(p.id))}</b><small>${esc(parents(p.id))}</small></span><button type="button" data-id="${p.id}">انتخاب</button></div>`).join('')+(v&&!l.length?'<p>کسی پیدا نشد.</p>':'');
