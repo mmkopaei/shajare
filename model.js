@@ -1,6 +1,6 @@
 /* شجره‌نامه من ـ مدل داده (مرحله ۱-الف) */
 (function(g){
-const VERSION=2, STORES=['persons','parents','marriages','siblings','photos','meta'];
+const VERSION=3, STORES=['persons','parents','marriages','siblings','photos','docs','meta'];
 const uuid=()=>crypto.randomUUID(), now=()=>new Date().toISOString();
 const LIFE={a:'زنده',d:'درگذشته',s:'شهید',u:'نامشخص'}, MARRIAGE={c:'فعلی',d:'طلاق',w:'پایان با فوت',u:'نامشخص'};
 const PTYPE={bio:'زیستی',legal:'قانونی',adopt:'فرزندخواندگی',guard:'سرپرستی'};
@@ -10,7 +10,8 @@ class Tree{
  static async open(name='shajare',by='admin'){
   const o=indexedDB.open(name,VERSION);
   o.onupgradeneeded=()=>STORES.concat(['users','settings','log']).forEach(s=>{if(!o.result.objectStoreNames.contains(s))o.result.createObjectStore(s,{keyPath:'id'})});
-  const t=new Tree();t.db=await req(o);t.by=by;await t.load();return t;
+  o.onblocked=()=>globalThis.alert?.('برنامه در پنجره دیگری باز است؛ آن پنجره را ببندید.');
+  const t=new Tree();t.db=await req(o);t.db.onversionchange=()=>t.db.close();t.by=by;await t.load();return t;
  }
  async load(){this.data={};for(const s of STORES){const all=await req(this.db.transaction(s).objectStore(s).getAll());this.data[s]=new Map(all.map(r=>[r.id,r]))}this.dirty=new Set()}
  put(store,rec){const old=this.data[store].get(rec.id);const r={...old,...rec,id:rec.id||uuid()};r.rev=(old?.rev||0)+1;r.by=this.by;r.at=now();this.data[store].set(r.id,r);this.dirty.add(store+'|'+r.id);return r}

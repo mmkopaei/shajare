@@ -54,7 +54,7 @@ function undoPlan(t){const u=t.data.meta.get(UNDO);if(!u?.items)return null;
  /* شخص تازه‌ای که بعداً ویرایش شده یا رابطه‌ای برایش ثبت شده، می‌ماند */
  for(const x of fresh){const ph=logged.get('photos|'+x.id),now=t.data.photos.get(x.id);
   const later=['parents','marriages','siblings'].some(s=>t.live(s).some(r=>ends(r).includes(x.id)&&!logged.has(s+'|'+r.id)));
-  if(later||!equal(cur(x),x.new)||(now&&!now.deleted&&now.data!==ph?.new.data)){keep.add(x.id);P.kept.push(x.id)}else P.removed.push(x.id)}
+  if(later||t.live('docs').some(d=>d.person===x.id)||!equal(cur(x),x.new)||(now&&!now.deleted&&now.data!==ph?.new.data)){keep.add(x.id);P.kept.push(x.id)}else P.removed.push(x.id)}
  const gone=new Set(P.removed);
  for(const x of u.items){const now=cur(x);if(!now)continue;
   if(x.s==='persons'&&!x.old){if(gone.has(x.id))P.del.push(x);continue}

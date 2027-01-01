@@ -65,6 +65,7 @@ g.PersonStore={locks:i=>locks(real(i)),isView:i=>isViewId(real(i)),note:i=>t.dat
  /* داده عکس هم پاک می‌شود تا در فایل‌های بعدی ارسال نشود */
  delPhoto(i){t.put('photos',{id:real(i),deleted:new Date().toISOString(),data:''});persist()},
  chart(i){g.Chart.open(real(i));g.openPage('chart')},
+ album(i){g.Album.open(real(i));g.openPage('album')},
  kin(i){g.Kin.open(real(i));g.openPage('kin')},take(){const i=this.target;this.target=null;return i&&t.person(i)?demo(i):null},deleted,restore,setRoot,load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
 g.PersonPage=(m,tree,s,fx)=>{t=tree;say=s;m.classList.add('wide');
  m.innerHTML=`<iframe id="pp" title="صفحه شخص" src="person.html${fx?'':'#still'}" allowfullscreen></iframe>`;

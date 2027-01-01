@@ -23,7 +23,7 @@ function stat(m,t,say,k){const [title,fit]=KINDS[k],root=t.data.meta.get('root')
   if(rm)rm.onclick=async()=>{if(!rm.dataset.sure){rm.dataset.sure=1;rm.textContent='برای حذف دوباره بزنید';return}
    rm.disabled=true;const n=name(t,id);t.remove(id);await t.save();await Auth.log('حذف شخص',n);const q=find.value;stat(m,t,say,k);const again=m.querySelector('.find');again.value=q;again.oninput();say('به حذف‌شده‌ها رفت')}})}
 async function purge(t,id){await t.save();
- const gone={persons:[id],photos:[id]};
+ const gone={persons:[id],photos:[id],docs:[...t.data.docs.values()].filter(x=>x.person===id).map(x=>x.id)};
  for(const s of ['parents','marriages','siblings'])gone[s]=[...t.data[s].values()].filter(x=>[x.child,x.parent,x.a,x.b].includes(id)).map(x=>x.id);
  await new Promise((ok,no)=>{const x=t.db.transaction(Object.keys(gone),'readwrite');x.oncomplete=ok;x.onabort=x.onerror=()=>no(Error('حذف دائم انجام نشد'));
   for(const s in gone)for(const key of gone[s])x.objectStore(s).delete(key)});

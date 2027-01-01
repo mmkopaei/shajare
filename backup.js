@@ -1,6 +1,6 @@
 /* شجره‌نامه من ـ مرحله ۴: پشتیبان‌گیری و بازیابی (رمز اختیاری) */
 (function(g){
-const STORES=['persons','parents','marriages','siblings','photos','meta'],ITER=210000;
+const STORES=['persons','parents','marriages','siblings','photos','docs','meta'],ITER=210000;
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -8,18 +8,19 @@ const fa=n=>n.toLocaleString('fa-IR');
 const key=async(pass,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 async function make(t,pass){
  const records={};for(const s of STORES)records[s]=[...t.data[s].values()].filter(r=>s!=='meta'||!/^(install:|lastBackup)/.test(r.id));
- const body=JSON.stringify({date:new Date().toISOString(),records}),head={app:'shajare',kind:'backup',format:1};
+ const body=JSON.stringify({date:new Date().toISOString(),records}),head={app:'shajare',kind:'backup',format:records.docs.length?2:1};
  if(!pass)return JSON.stringify({...head,body});
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pass,salt),enc.encode(body));
  return JSON.stringify({...head,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(data))})}
 function parse(text){let f;try{f=JSON.parse(text)}catch(e){}
  if(f?.app!=='shajare'||f.kind!=='backup')throw Error('این فایل، پشتیبان این برنامه نیست');
- if(f.format>1)throw Error('فایل با نسخه جدیدتر ساخته شده است');return f}
+ if(f.format>2)throw Error('فایل با نسخه جدیدتر ساخته شده است');return f}
 async function open(text,pass){const f=parse(text);let body=f.body;
  if(f.data){if(!pass)throw Error('این فایل رمز دارد؛ رمز را وارد کنید');
   try{body=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(f.iv)},await key(pass,bin(f.salt)),bin(f.data)))}catch(e){throw Error('رمز نادرست است یا فایل خراب شده')}}
- let o;try{o=JSON.parse(body);for(const s of STORES)if(!o.records[s].every(r=>typeof r.id==='string'))throw 0;
+ let o;try{o=JSON.parse(body);o.records.docs||=[];/* پشتیبان‌های پیشین آلبوم ندارند */
+  if(!o.records.docs.every(r=>!r.data||/^data:(image\/|application\/pdf)/.test(r.data)))throw 0;for(const s of STORES)if(!o.records[s].every(r=>typeof r.id==='string'))throw 0;
   if(!o.records.photos.every(r=>!r.data||r.data.startsWith('data:image/')))throw 0}catch(e){throw Error('فایل خراب است')}
  return o}
 /* همه در یک تراکنش: یا کامل انجام می‌شود یا هیچ تغییری نمی‌کند */
