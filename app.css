@@ -48,3 +48,5 @@ main:has(.chart){max-width:none;margin:8px auto;padding:0 8px}.chart{padding:10p
 #cview text{fill:currentColor;font-size:14px;text-anchor:middle}#cview text.sub{font-size:12px;opacity:.75}
 .chart #toperson{margin-bottom:6px}
 .ev{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}.ev b,.ev span,.ev small{display:block}.ev button{flex:none;font-size:13px}.ev.death b{color:var(--mute)}.soon{margin-top:16px}.soon h3{color:var(--gold);margin:0 0 4px}.cal .cbar{justify-content:space-between}.cal .cbar select{flex:1}.cal #kind{width:100%}
+.tl ol{list-style:none;padding:0;margin:0;border-inline-start:2px solid var(--gold)}.tl li{padding:4px 0 4px 0;padding-inline-start:12px}.tl li.year{color:var(--gold);font-weight:700;margin-top:8px}.tl li button{display:block;width:100%;text-align:start;border:1px solid var(--line)}.tl li b,.tl li small{display:block}.tl .cbar label{flex:1;margin:0}.tl .cbar input{width:100%}
+.tl #tq{width:100%}
