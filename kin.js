@@ -107,13 +107,14 @@ function find(t,a,b){
 /* ---------- صفحه ---------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065F\u0640\u200c\s]/g,'');
-let sel=[null,null];
+let sel=[null,null],from=null;
+function open(id){from=id}
 function page(m,t){
  const say=t.sayyidSet(),name=i=>t.fullName(i,say),people=t.live('persons');
  const parents=i=>t.parentsOf(i).map(l=>(l.role==='father'?'پدر: ':'مادر: ')+name(l.parent)).join('، ')||'والدین ثبت نشده';
- if(!t.person(sel[0]))sel[0]=t.data.meta.get('root')?.value;
- if(!t.person(sel[1]))sel[1]=null;
- m.innerHTML=`<div class="box kin"><h2>چه نسبتی دارند؟</h2>${['نفر اول','نفر دوم'].map((l,i)=>`<label>${l}<input type="search" data-q="${i}" autocomplete="off" placeholder="جستجوی نام…"></label><div data-f="${i}"></div>`).join('')}<button id="swap" type="button">جابه‌جا کردن</button><div id="res" aria-live="polite"></div></div>`;
+ /* از صفحه شخص: همان شخص نفر اول؛ از منو: شخص اصلی */
+ const back=from;from=null;sel=[back||t.data.meta.get('root')?.value,null];
+ m.innerHTML=`<div class="box kin"><h2>چه نسبتی دارند؟</h2>${back?'<button id="toperson" type="button">بازگشت به صفحه شخص</button>':''}${['نفر اول','نفر دوم'].map((l,i)=>`<label>${l}<input type="search" data-q="${i}" autocomplete="off" placeholder="جستجوی نام…"></label><div data-f="${i}"></div>`).join('')}<button id="swap" type="button">جابه‌جا کردن</button><div id="res" aria-live="polite"></div></div>`;
  const q=i=>m.querySelector(`[data-q="${i}"]`),list=i=>m.querySelector(`[data-f="${i}"]`);
  const show=()=>{for(const i of [0,1]){q(i).value=t.person(sel[i])?name(sel[i]):'';list(i).innerHTML=''}
   const [a,b]=sel,res=m.querySelector('#res');
@@ -126,6 +127,7 @@ function page(m,t){
   q(i).oninput=()=>{sel[i]=null;m.querySelector('#res').innerHTML='';const v=norm(q(i).value),l=v?people.filter(p=>norm(name(p.id)+(p.nick||'')).includes(v)):[];
    list(i).innerHTML=l.slice(0,20).map(p=>`<div class="row"><span><b>${esc(name(p.id))}</b><small>${esc(parents(p.id))}</small></span><button type="button" data-id="${p.id}">انتخاب</button></div>`).join('')+(v&&!l.length?'<p>کسی پیدا نشد.</p>':'');
    list(i).querySelectorAll('button').forEach(x=>x.onclick=()=>{sel[i]=x.dataset.id;const other=sel[1-i];show();if(!other)q(1-i).focus()})}}
- m.querySelector('#swap').onclick=()=>{sel.reverse();show()};show()}
-g.Kin={find,page};
+ if(back)m.querySelector('#toperson').onclick=()=>{g.PersonStore.next=back;g.openPage('people')};
+ m.querySelector('#swap').onclick=()=>{sel.reverse();show()};show();if(back)q(1).focus()}
+g.Kin={find,page,open};
 })(globalThis);

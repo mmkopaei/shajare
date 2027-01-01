@@ -61,7 +61,10 @@ const ALLK=[...F,'born','died','place','sy','tt','chg','sfx','img','ft','mt'];
 const locks=id=>{if(!isViewId(id))return [];const l=t.data.meta.get('locked')?.value?.[id]||ALLK;
  /* پسوند ارثی هم جزو نام خانوادگیِ قفل‌شده است */
  return l.includes('last')&&!l.includes('sfx')&&t.person(id)&&t.suffix(id)?[...l,'sfx']:l};
-g.PersonStore={locks:i=>locks(real(i)),isView:i=>isViewId(real(i)),note:i=>t.data.meta.get('note:'+real(i))?.value||'',setNote(i,v){t.put('meta',{id:'note:'+real(i),value:v});persist()},init(tree,s){t=tree;say=s},take(){const i=this.target;this.target=null;return i&&t.person(i)?demo(i):null},deleted,restore,setRoot,load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
+g.PersonStore={locks:i=>locks(real(i)),isView:i=>isViewId(real(i)),note:i=>t.data.meta.get('note:'+real(i))?.value||'',setNote(i,v){t.put('meta',{id:'note:'+real(i),value:v});persist()},init(tree,s){t=tree;say=s},goto(){const i=this.next;this.next=null;return i&&t.person(i)?demo(i):null},
+ /* داده عکس هم پاک می‌شود تا در فایل‌های بعدی ارسال نشود */
+ delPhoto(i){t.put('photos',{id:real(i),deleted:new Date().toISOString(),data:''});persist()},
+ kin(i){g.Kin.open(real(i));g.openPage('kin')},take(){const i=this.target;this.target=null;return i&&t.person(i)?demo(i):null},deleted,restore,setRoot,load,save(db){write(db);chain=chain.then(()=>t.save()).catch(e=>{console.error(e);say('ذخیره نشد؛ برنامه را دوباره باز کنید.',true)})}};
 g.PersonPage=(m,tree,s,fx)=>{t=tree;say=s;m.classList.add('wide');
  m.innerHTML=`<iframe id="pp" title="صفحه شخص" src="person.html${fx?'':'#still'}" allowfullscreen></iframe>`;
  const f=m.firstChild;f.style.height=innerHeight-document.querySelector('#head').offsetHeight+'px'};

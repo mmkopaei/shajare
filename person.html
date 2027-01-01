@@ -45,8 +45,9 @@ main{position:relative}main::before{content:"";position:absolute;inset:-4px;bord
 @keyframes orbit{to{--a:360deg}}.still main::before{display:none}@media(prefers-reduced-motion:reduce){main::before{animation:none}}
 .card.half{border-style:dashed}.card small i{font-style:normal;color:#b98cff}
 .center{position:relative}#more2{position:absolute;top:8px;right:calc(50% + 72px);font-size:17px}
+#kinb{position:absolute;top:8px;left:calc(50% + 72px);font-size:17px}#phb{margin:2px 0}#phb button{font-size:12px}
 #card2{position:absolute;z-index:5;top:44px;right:calc(50% + 72px);width:270px;max-height:300px;overflow:auto;background:#0b1512;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;text-align:right;font-size:12px}#card2 b{color:var(--gold);font-weight:400}
-@media(min-height:900px){#more2,#card2{right:calc(50% + 103px)}#card2{max-height:430px;font-size:14px}}@media(max-width:700px){#card2{position:fixed;inset:12% 6% auto;width:auto;max-height:70vh}}
+@media(min-height:900px){#more2,#card2{right:calc(50% + 103px)}#kinb{left:calc(50% + 103px)}#card2{max-height:430px;font-size:14px}}@media(max-width:700px){#card2{position:fixed;inset:12% 6% auto;width:auto;max-height:70vh}}
 .dp{display:flex!important;gap:4px}#form .dp select{flex:1;width:auto;min-width:0}#form [hidden]{display:none!important}
 .del.cut{left:auto;right:2px}
 #list small{display:block;font-size:.8em;opacity:.75}label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px;justify-content:flex-start}label input[type=checkbox]{order:-1;width:auto!important;margin:0}label>span:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
@@ -67,7 +68,7 @@ main>.center{order:-6}main>#parents{order:-5}main>#sp{order:-4}main>#kids{order:
 <main>
 <section class="zone" id="pat"></section><section class="zone" id="parents"></section><section class="zone" id="mat"></section>
 <section class="zone" id="sib"></section>
-<section class="center"><button id="more2" type="button" title="همه مشخصات">ⓘ</button><div id="card2" hidden></div><div class="frame"><label class="photo" id="ph"><span id="pt">انتخاب عکس</span><input type="file" accept="image/*" id="file" hidden></label></div><h2 id="name"></h2><button id="info">☰ ورود و ویرایش مشخصات</button> <button id="rm">🗑</button><div id="det"></div></section>
+<section class="center"><button id="more2" type="button" title="همه مشخصات">ⓘ</button><button id="kinb" type="button" title="چه نسبتی دارند؟" aria-label="چه نسبتی دارند؟">🔗</button><div id="card2" hidden></div><div class="frame"><label class="photo" id="ph"><span id="pt">انتخاب عکس</span><input type="file" accept="image/*" id="file" hidden></label></div><div id="phb" hidden><button type="button" id="phc">تعویض عکس</button> <button type="button" id="phd">حذف عکس</button></div><h2 id="name"></h2><button id="info">☰ ورود و ویرایش مشخصات</button> <button id="rm">🗑</button><div id="det"></div></section>
 <section class="zone" id="sp"></section>
 <section class="zone" id="kids" style="grid-column:1/-1"></section>
 </main>
@@ -175,6 +176,7 @@ function draw(){const p=db[cur],me=cur;document.documentElement.style.setPropert
  $('name').textContent=full(p)+(p.nick?' ('+p.nick+')':'')+' — '+LIFE[p.life][1];
  if(p.chg?.length){const h=el('button','🔁',()=>{const o=$('old');if(o){o.remove();return}const b=el('div');b.id='old';for(const c of p.chg)b.append(el('div','قبلاً: '+((c.first||p.first)+' '+(c.last||p.last||'')).trim()+(c.date?' — تاریخ تعویض: '+c.date:'')));$('name').after(b)});h.title='نام قبلی';$('name').append(' ',h)}$('old')?.remove();$('rm').hidden=$('mk').hidden=me==='1';if(parent.PersonStore.isView(me)){$('rm').hidden=true;$('msg').textContent='اطلاعات ثبت‌شده این شخص قفل است؛ جای خالی را پر کنید یا یادداشت اصلاح بگذارید.'}
  $('ph').style.backgroundImage=p.img?`url(${p.img})`:'';$('pt').textContent=p.img?'':'انتخاب عکس';
+ $('phb').hidden=!p.img||parent.PersonStore.locks(cur).includes('img');
  for(const [box,key,title,roles] of [['pat','father','عمو و عمه',[['عمو','m'],['عمه','f']]],['mat','mother','دایی و خاله',[['دایی','m'],['خاله','f']]]]){const par=p[key];
   zone(box,title,roles.map(([r,x])=>[r,()=>par?addSib(par,r,x):$('msg').textContent='ابتدا '+(key==='father'?'پدر':'مادر')+' را ثبت کنید.']),
    par?byAge(sibs(par)).map(i=>sibRole(par,i,[roles[0][0],roles[1][0]])):[])}
@@ -268,6 +270,10 @@ function datePick(inp){const fa=n=>String(n).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷�
  const set=()=>{days();M.disabled=!Y.value;D.disabled=!M.value||!Y.value;const two=x=>String(x).padStart(2,'0');inp.value=Y.value?Y.value+(M.value?'/'+two(M.value)+(D.value?'/'+two(D.value):''):''):''};
  Y.onchange=M.onchange=D.onchange=set;M.disabled=!Y.value;D.disabled=!M.value;
  inp.type=(!raw||Y.value)?'hidden':'text';inp.after(box)}
+$('phc').onclick=()=>$('file').click();
+$('phd').onclick=()=>{if(!confirm('عکس «'+full(db[cur])+'» حذف شود؟'))return;delete db[cur].img;save();parent.PersonStore.delPhoto(cur);draw()};
+$('ph').addEventListener('click',e=>{if(db[cur].img&&parent.PersonStore.locks(cur).includes('img')){e.preventDefault();$('msg').textContent='این عکس قفل است.'}});
+$('kinb').onclick=()=>{save();parent.PersonStore.kin(cur)};
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),id=cur;i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,400/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);db[id].img=c.toDataURL('image/jpeg',.8);save();draw();URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f);e.target.value=''};
 const TXT=['const family = new Tree();','for (const p of people) link(p);','> searching archive...','SELECT * FROM generations;','if (node.parent) trace(node);','در حال بررسی نسل‌ها...','اتصال شاخه پدری برقرار شد','بایگانی خاطرات خانواده','function relation(a, b) {','  return path.shortest(a, b);','}','01101001 01000100','تحلیل نسبت‌ها ۷۴٪'];
 const wins=[['terminal',66,2],['memo',40,1],['relation.js',56,2.4],['dna.tree',34,1],['link.net',50,1.4]];
@@ -281,5 +287,6 @@ $('fx').onclick=()=>{still=!still;document.body.classList.toggle('still',still);
 if(location.hash==='#still')$('fx').click();
 for(const n of ['pointerdown','keydown','pointermove','wheel'])addEventListener(n,()=>parent.dispatchEvent(new parent.Event(n)),{passive:true,capture:true});
 sync();draw();
+{const i=parent.PersonStore.goto();if(i&&db[i]){cur=i;draw()}}
 {const i=parent.PersonStore.take();if(i&&db[i]){cur=i;draw();$('info').click()}}
 </script></body></html>
