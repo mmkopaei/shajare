@@ -1,5 +1,5 @@
 (async()=>{
-const $=s=>document.querySelector(s), VER='۰.۱۵.۰', A=Auth;
+const $=s=>document.querySelector(s), VER='۰.۱۵.۱', A=Auth;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S, state='gate', last=Date.now(), timer, install;
 function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,5000)}

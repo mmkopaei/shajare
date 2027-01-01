@@ -3,7 +3,8 @@
 const W=140,H=84,GX=14,GY=46,NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065F\u0640\u200c\s]/g,'');
-let st={mode:'down',root:null,gen:3},path=null;
+let st={mode:'down',root:null,gen:3},path=null,from=null;
+function open(id){from=id;path=null}
 
 /* ---------- چیدمان: x واحدِ ستون، y شماره نسل ---------- */
 function tree(t,root,gen,up){
@@ -75,16 +76,18 @@ function showPath(start,steps){path={start,steps};g.openPage('chart')}
 function page(m,t){
  const say=t.sayyidSet(),name=i=>t.fullName(i,say),people=t.live('persons');
  const route_=path;path=null;let onPath=route_;
+ /* از صفحه شخص: همان شخص محور نمودار است و دکمه بازگشت دارد */
+ const back=from;from=null;if(back)st.root=back;
  if(!t.person(st.root))st.root=t.data.meta.get('root')?.value;
  if(!t.person(st.root))st.root=people[0]?.id;
  if(!st.root){m.innerHTML='<div class="box"><p>هنوز شخصی ثبت نشده است.</p></div>';return}
- m.innerHTML=`<div class="box chart"><div class="cbar"><select id="cmode" aria-label="نوع نمودار"><option value="down">نوادگان</option><option value="up">اجداد</option></select>
+ m.innerHTML=`<div class="box chart">${back?'<button type="button" id="toperson">بازگشت به صفحه شخص</button>':''}<div class="cbar"><select id="cmode" aria-label="نوع نمودار"><option value="down">نوادگان</option><option value="up">اجداد</option></select>
  <select id="cgen" aria-label="تعداد نسل">${[2,3,4,5,6,8,30].map(n=>`<option value="${n}">${n===30?'همه نسل‌ها':n.toLocaleString('fa-IR')+' نسل'}</option>`).join('')}</select>
  <button type="button" id="cin" aria-label="بزرگ‌تر">＋</button><button type="button" id="cout" aria-label="کوچک‌تر">－</button><button type="button" id="cfit">کل نمودار</button></div>
  <input type="search" id="cq" autocomplete="off" placeholder="شخص محور نمودار…"><div id="cfound"></div><div id="cnote"></div><div id="cview"></div></div>`;
  scrollTo(0,0);
  const $=s=>m.querySelector(s),box=$('#cview');let view;
- const open=i=>{g.PersonStore.next=i;g.openPage('people')};
+ const open_=i=>{g.PersonStore.next=i;g.openPage('people')};
  const render=()=>{
   $('#cmode').value=st.mode;$('#cgen').value=st.gen;$('#cq').value=name(st.root);$('#cfound').innerHTML='';
   $('#cmode').disabled=$('#cgen').disabled=!!onPath;
@@ -92,8 +95,9 @@ function page(m,t){
   if(onPath)$('#cend').onclick=()=>{onPath=null;render()};
   box.style.height=Math.max(320,innerHeight-(box.getBoundingClientRect().top+scrollY)-24)+'px';
   path=onPath; /* فقط برای رسم */
-  view=viewer(box,draw(t,box,onPath?route(t,onPath.start,onPath.steps):tree(t,st.root,st.gen,st.mode==='up')),open);path=null;
+  view=viewer(box,draw(t,box,onPath?route(t,onPath.start,onPath.steps):tree(t,st.root,st.gen,st.mode==='up')),open_);path=null;
   if(onPath)view.show(true)};
+ if(back)$('#toperson').onclick=()=>open_(back);
  $('#cmode').onchange=e=>{st.mode=e.target.value;render()};$('#cgen').onchange=e=>{st.gen=+e.target.value;render()};
  $('#cin').onclick=()=>view.zoom(1.25);$('#cout').onclick=()=>view.zoom(.8);$('#cfit').onclick=()=>view.show(true);
  $('#cq').onfocus=()=>$('#cq').select();
@@ -101,5 +105,5 @@ function page(m,t){
   $('#cfound').innerHTML=l.slice(0,12).map(p=>`<div class="row"><b>${esc(name(p.id))}</b><button type="button" data-p="${p.id}">انتخاب</button></div>`).join('')+(q&&!l.length?'<p>کسی پیدا نشد.</p>':'');
   $('#cfound').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.root=b.dataset.p;onPath=null;render()})};
  render()}
-g.Chart={page,showPath,tree,route};
+g.Chart={open,page,showPath,tree,route};
 })(globalThis);

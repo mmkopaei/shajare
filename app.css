@@ -46,3 +46,4 @@ main:has(.chart){max-width:none;margin:8px auto;padding:0 8px}.chart{padding:10p
 #cview path{fill:none;stroke:var(--mute,#9dbcae);stroke-width:1.6}#cview path.on{stroke:var(--gold);stroke-width:3}#cview path.wed,#cview path.side{stroke:var(--gold);stroke-width:3}#cview path.side{stroke-dasharray:7 5}
 #cview .n{cursor:pointer}#cview .n rect{fill:var(--card);stroke:var(--g);stroke-width:1.6}#cview .n.f rect{stroke:#e58bb4}#cview .n.dead rect{stroke:#8b9490}#cview .n.main rect,#cview .n.on rect{stroke:var(--gold);stroke-width:3}
 #cview text{fill:currentColor;font-size:14px;text-anchor:middle}#cview text.sub{font-size:12px;opacity:.75}
+.chart #toperson{margin-bottom:6px}
